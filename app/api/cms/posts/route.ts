@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 
@@ -48,11 +49,29 @@ function getEnvVar(name: string): string {
   return process.env[name]?.trim() ?? "";
 }
 
-function getSiteUrl(): string {
-  return (getEnvVar("NEXT_PUBLIC_SITE_URL") || "https://www.vam3dhentai.online").replace(
-    /\/+$/,
-    "",
-  );
+function isLocalhostUrl(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0" || host === "::1";
+  } catch {
+    return false;
+  }
+}
+
+function getSiteUrl(req?: Request): string {
+  const configured = getEnvVar("NEXT_PUBLIC_SITE_URL");
+  if (configured && !isLocalhostUrl(configured)) {
+    return configured.replace(/\/+$/, "");
+  }
+  if (req) {
+    const forwardedHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const host = forwardedHost || req.headers.get("host")?.trim();
+    if (host && !host.startsWith("localhost") && !host.startsWith("127.0.0.1") && !host.startsWith("0.0.0.0")) {
+      const proto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https";
+      return `${proto}://${host}`.replace(/\/+$/, "");
+    }
+  }
+  return "https://www.vam3dhentai.online";
 }
 
 function isAuthorized(req: Request): boolean {
@@ -111,8 +130,13 @@ function toStatusInt(val: unknown): number | undefined {
   return toOptionalInt(val);
 }
 
-function buildPublicUrl(collection: string, slug?: string | null, id?: number | string): string {
-  const siteUrl = getSiteUrl();
+function buildPublicUrl(
+  collection: string,
+  slug?: string | null,
+  id?: number | string,
+  req?: Request,
+): string {
+  const siteUrl = getSiteUrl(req);
   const cleanSlug = slug?.trim();
   switch (collection) {
     case "movies":
@@ -278,6 +302,123 @@ function extractPayloadForCollection(
   }
 
   return out;
+}
+
+function getR2FolderForCollection(col: string): string {
+  switch (col) {
+    case "movies":
+      return "movies";
+    case "episodes":
+      return "banners";
+    case "characters":
+      return "characters";
+    case "actors":
+      return "actors";
+    default:
+      return "general";
+  }
+}
+
+async function uploadDataUriImageToR2(
+  dataUri: string,
+  col: string,
+  slugHint?: string,
+): Promise<string | null> {
+  const match = dataUri.match(
+    /^data:image\/(webp|png|jpeg|jpg|gif);base64,([A-Za-z0-9+/=]+)$/i,
+  );
+  if (!match) return null;
+
+  const accountId = getEnvVar("R2_ACCOUNT_ID");
+  const accessKeyId = getEnvVar("R2_ACCESS_KEY_ID");
+  const secretAccessKey = getEnvVar("R2_SECRET_ACCESS_KEY");
+  const bucketName = getEnvVar("R2_BUCKET_NAME");
+  const r2Domain = (
+    getEnvVar("NEXT_PUBLIC_R2_PUBLIC_DOMAIN") || getEnvVar("R2_PUBLIC_DOMAIN")
+  )
+    .replace(/^https?:\/\//, "")
+    .replace(/\/+$/, "");
+
+  if (!accountId || !accessKeyId || !secretAccessKey || !bucketName || !r2Domain) {
+    return null;
+  }
+
+  const rawExt = match[1].toLowerCase();
+  const ext = rawExt === "jpeg" ? "jpg" : rawExt;
+  const contentType = `image/${rawExt === "jpg" ? "jpeg" : rawExt}`;
+  const buffer = Buffer.from(match[2], "base64");
+  const folder = getR2FolderForCollection(col);
+  const safeSlug = toVietnameseSlug(slugHint || col).slice(0, 60);
+  const key = `${folder}/${Date.now()}_${safeSlug}.${ext}`;
+
+  const s3 = new S3Client({
+    region: "auto",
+    endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+    credentials: { accessKeyId, secretAccessKey },
+  });
+
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: bucketName,
+      Key: key,
+      Body: buffer,
+      ContentType: contentType,
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
+  );
+
+  // Best-effort 520px mobile thumbnail on Node.js VPS for movies & banners
+  if (folder === "movies" || folder === "banners") {
+    try {
+      const sharpMod = (await import("sharp")).default;
+      const thumbBuffer = await sharpMod(buffer)
+        .resize({ width: 520, withoutEnlargement: true })
+        .webp({ quality: 78, effort: 5 })
+        .toBuffer();
+      const thumbKey = key.replace(/\.(webp|png|jpe?g|gif)$/i, ".thumb.webp");
+      await s3.send(
+        new PutObjectCommand({
+          Bucket: bucketName,
+          Key: thumbKey,
+          Body: thumbBuffer,
+          ContentType: "image/webp",
+          CacheControl: "public, max-age=31536000, immutable",
+        }),
+      );
+    } catch {
+      // Non-fatal (e.g. Cloudflare Workers isolate without native sharp)
+    }
+  }
+
+  return `https://${r2Domain}/${key}`;
+}
+
+async function resolveCmsImageFields(
+  col: string,
+  cleanData: Record<string, unknown>,
+): Promise<void> {
+  const slugHint =
+    (typeof cleanData.slug === "string" && cleanData.slug) ||
+    (typeof cleanData.name === "string" && cleanData.name) ||
+    col;
+
+  for (const field of ["imgUrl", "banner"] as const) {
+    const val = cleanData[field];
+    if (typeof val !== "string" || !val.trim()) continue;
+    const trimmed = val.trim();
+
+    if (trimmed.startsWith("data:image/")) {
+      const r2Url = await uploadDataUriImageToR2(trimmed, col, slugHint);
+      if (r2Url) {
+        cleanData[field] = r2Url;
+      } else {
+        // Prevent varchar(500) overflow if R2 is not configured
+        delete cleanData[field];
+      }
+    } else if (trimmed.length > 500) {
+      delete cleanData[field];
+    }
+  }
 }
 
 async function insertIntoCollection(col: string, cleanData: Record<string, unknown>) {
@@ -642,6 +783,7 @@ export async function POST(req: Request) {
   }
 
   try {
+    await resolveCmsImageFields(col, cleanData);
     const insertedRow = await insertIntoCollection(col, cleanData);
     if (!insertedRow) {
       return NextResponse.json({ error: `Failed to insert into ${col}` }, { status: 500 });
@@ -655,7 +797,7 @@ export async function POST(req: Request) {
         collection: col,
         id: String(insertedRow.id),
         slug: rowSlug,
-        url: buildPublicUrl(col, rowSlug, insertedRow.id),
+        url: buildPublicUrl(col, rowSlug, insertedRow.id, req),
         item: insertedRow,
       },
       { status: 201 },
@@ -709,6 +851,7 @@ export async function PATCH(req: Request) {
   }
 
   try {
+    await resolveCmsImageFields(col, cleanData);
     const updatedRow = await updateInCollection(
       col,
       { id: numericId, slug: targetSlug },
@@ -729,7 +872,7 @@ export async function PATCH(req: Request) {
       collection: col,
       id: String(updatedRow.id),
       slug: rowSlug,
-      url: buildPublicUrl(col, rowSlug, updatedRow.id),
+      url: buildPublicUrl(col, rowSlug, updatedRow.id, req),
       item: updatedRow,
     });
   } catch (err) {
