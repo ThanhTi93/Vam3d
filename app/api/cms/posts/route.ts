@@ -2,7 +2,8 @@ import crypto from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray, or, sql } from "drizzle-orm";
+import type { AnyPgColumn, AnyPgTable } from "drizzle-orm/pg-core";
 import { db, schema } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -610,6 +611,73 @@ async function updateInCollection(
   }
 }
 
+async function findExistingMatches(
+  col: string,
+  names: string[],
+  slugs: string[],
+): Promise<Array<{ id: number; name: string | null; slug: string | null }>> {
+  const lowerNames = Array.from(
+    new Set(names.map((n) => n.trim().toLowerCase()).filter(Boolean)),
+  ).slice(0, 60);
+  const cleanSlugs = Array.from(
+    new Set(
+      [
+        ...slugs.map((s) => toVietnameseSlug(s)),
+        ...names.map((n) => toVietnameseSlug(n)),
+      ].filter(Boolean),
+    ),
+  ).slice(0, 80);
+
+  if (lowerNames.length === 0 && cleanSlugs.length === 0) return [];
+
+  const buildMatch = async (
+    table: AnyPgTable & { id: AnyPgColumn; name: AnyPgColumn; slug: AnyPgColumn },
+  ): Promise<Array<{ id: number; name: string | null; slug: string | null }>> => {
+    const conds = [];
+    if (cleanSlugs.length > 0) {
+      conds.push(inArray(table.slug, cleanSlugs));
+    }
+    if (lowerNames.length > 0) {
+      conds.push(inArray(sql`lower(${table.name})`, lowerNames));
+    }
+    if (conds.length === 0) return [];
+    const whereClause = conds.length === 1 ? conds[0] : or(...conds);
+    const rows = await db
+      .select({ id: table.id, name: table.name, slug: table.slug })
+      .from(table)
+      .where(whereClause)
+      .limit(50);
+    return rows.map((r) => ({
+      id: Number(r.id),
+      name: typeof r.name === "string" ? r.name : null,
+      slug: typeof r.slug === "string" ? r.slug : null,
+    }));
+  };
+
+  switch (col) {
+    case "movies":
+      return buildMatch(schema.movies);
+    case "categories":
+      return buildMatch(schema.categories);
+    case "characters":
+      return buildMatch(schema.characters);
+    case "authors":
+      return buildMatch(schema.authors);
+    case "actors":
+      return buildMatch(schema.actors);
+    case "episodes":
+      return buildMatch(schema.episodes);
+    case "ai_galleries":
+      return buildMatch(schema.aiGalleries);
+    case "collections":
+      return buildMatch(schema.collections);
+    case "plans":
+      return buildMatch(schema.plans);
+    default:
+      return [];
+  }
+}
+
 /**
  * Standard Custom Website CMS API v1 (AI Marketing OS Compatible)
  * - GET   /api/cms/posts         -> Health check (?sync=1 for full public catalog, ?list=1 for latest movies)
@@ -622,6 +690,33 @@ export async function GET(req: Request) {
   }
 
   const { searchParams } = new URL(req.url);
+
+  if (searchParams.get("check") === "1") {
+    const col = (searchParams.get("collection") ?? "").trim().toLowerCase();
+    if (!ALLOWED_CMS_COLLECTIONS.has(col)) {
+      return NextResponse.json(
+        { error: `Collection '${col}' is not allowed or is protected` },
+        { status: 403 },
+      );
+    }
+    const rawNames = (searchParams.get("names") ?? searchParams.get("q") ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const rawSlugs = (searchParams.get("slugs") ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    try {
+      const matches = await findExistingMatches(col, rawNames, rawSlugs);
+      return NextResponse.json({ ok: true, collection: col, matches });
+    } catch (err) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : "Failed to check duplicates" },
+        { status: 500 },
+      );
+    }
+  }
 
   if (searchParams.get("sync") === "1") {
     try {
@@ -783,6 +878,29 @@ export async function POST(req: Request) {
   }
 
   try {
+    // Hard full-DB duplicate guard (scales to 100k+ rows via indexed SQL lookup)
+    const candidateName = typeof cleanData.name === "string" ? cleanData.name : "";
+    const candidateSlug = typeof cleanData.slug === "string" ? cleanData.slug : "";
+    if (candidateName || candidateSlug) {
+      const existingMatches = await findExistingMatches(
+        col,
+        candidateName ? [candidateName] : [],
+        candidateSlug ? [candidateSlug] : [],
+      );
+      if (existingMatches.length > 0) {
+        const dup = existingMatches[0];
+        return NextResponse.json(
+          {
+            error: `Bản ghi "${dup.name ?? candidateName}" đã tồn tại trong bảng '${col}' (ID: ${dup.id}, slug: ${dup.slug ?? candidateSlug}). Vui lòng dùng chức năng Cập nhật (PATCH) thay vì thêm mới.`,
+            duplicate: true,
+            existingId: String(dup.id),
+            existingSlug: dup.slug,
+          },
+          { status: 409 },
+        );
+      }
+    }
+
     await resolveCmsImageFields(col, cleanData);
     const insertedRow = await insertIntoCollection(col, cleanData);
     if (!insertedRow) {
@@ -851,6 +969,29 @@ export async function PATCH(req: Request) {
   }
 
   try {
+    // Hard full-DB duplicate guard (scales to 100k+ rows via indexed SQL lookup)
+    const candidateName = typeof cleanData.name === "string" ? cleanData.name : "";
+    const candidateSlug = typeof cleanData.slug === "string" ? cleanData.slug : "";
+    if (candidateName || candidateSlug) {
+      const existingMatches = await findExistingMatches(
+        col,
+        candidateName ? [candidateName] : [],
+        candidateSlug ? [candidateSlug] : [],
+      );
+      if (existingMatches.length > 0) {
+        const dup = existingMatches[0];
+        return NextResponse.json(
+          {
+            error: `Bản ghi "${dup.name ?? candidateName}" đã tồn tại trong bảng '${col}' (ID: ${dup.id}, slug: ${dup.slug ?? candidateSlug}). Vui lòng dùng chức năng Cập nhật (PATCH) thay vì thêm mới.`,
+            duplicate: true,
+            existingId: String(dup.id),
+            existingSlug: dup.slug,
+          },
+          { status: 409 },
+        );
+      }
+    }
+
     await resolveCmsImageFields(col, cleanData);
     const updatedRow = await updateInCollection(
       col,
