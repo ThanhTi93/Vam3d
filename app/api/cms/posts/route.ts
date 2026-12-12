@@ -20,6 +20,58 @@ const ALLOWED_CMS_COLLECTIONS = new Set([
   "plans",
 ]);
 
+const COLLECTION_MEDIA_SCHEMAS: Record<
+  string,
+  {
+    mediaEndpoint: string;
+    mediaFields: Array<{
+      key: string;
+      type: "image" | "image_gallery" | "video";
+      label: string;
+      aspect?: string;
+      allowLogo?: boolean;
+      maxFiles?: number;
+      uploadMode?: "direct" | "presign";
+    }>;
+  }
+> = {
+  movies: {
+    mediaEndpoint: "/api/cms/media",
+    mediaFields: [
+      { key: "imgUrl", type: "image", label: "Poster phim (R2)", aspect: "2:3", allowLogo: false, uploadMode: "direct" },
+    ],
+  },
+  characters: {
+    mediaEndpoint: "/api/cms/media",
+    mediaFields: [
+      { key: "imgUrl", type: "image", label: "Ảnh nhân vật (R2)", aspect: "2:3", allowLogo: false, uploadMode: "direct" },
+    ],
+  },
+  actors: {
+    mediaEndpoint: "/api/cms/media",
+    mediaFields: [
+      { key: "imgUrl", type: "image", label: "Ảnh diễn viên (R2)", aspect: "1:1", allowLogo: false, uploadMode: "direct" },
+    ],
+  },
+  episodes: {
+    mediaEndpoint: "/api/cms/media",
+    mediaFields: [
+      { key: "banner", type: "image", label: "Ảnh banner tập phim (16:9 R2)", aspect: "16:9", allowLogo: false, uploadMode: "direct" },
+      { key: "url", type: "video", label: "Video tập phim (MP4 lên R2 hoặc link CDN)", uploadMode: "presign" },
+    ],
+  },
+  ai_galleries: {
+    mediaEndpoint: "/api/cms/media",
+    mediaFields: [
+      { key: "images", type: "image_gallery", label: "Bộ ảnh AI (chọn nhiều ảnh / cả thư mục lên R2)", maxFiles: 60, allowLogo: false, uploadMode: "direct" },
+    ],
+  },
+  categories: { mediaEndpoint: "/api/cms/media", mediaFields: [] },
+  authors: { mediaEndpoint: "/api/cms/media", mediaFields: [] },
+  collections: { mediaEndpoint: "/api/cms/media", mediaFields: [] },
+  plans: { mediaEndpoint: "/api/cms/media", mediaFields: [] },
+};
+
 const EXCLUDED_TABLES = [
   "accounts",
   "payments",
@@ -769,6 +821,8 @@ export async function GET(req: Request) {
         ok: true,
         siteName: "vam3dhentai.online",
         excludedTables: EXCLUDED_TABLES,
+        mediaEndpoint: "/api/cms/media",
+        collectionSchemas: COLLECTION_MEDIA_SCHEMAS,
         collections: {
           movies: moviesRows,
           categories: categoriesRows,
@@ -906,6 +960,41 @@ export async function POST(req: Request) {
     if (!insertedRow) {
       return NextResponse.json({ error: `Failed to insert into ${col}` }, { status: 500 });
     }
+
+    // Auto-sync gallery child images & character links when creating ai_galleries
+    if (col === "ai_galleries") {
+      const rawImages = rawData.images ?? rawData.imageUrls;
+      if (Array.isArray(rawImages)) {
+        const validUrls = rawImages
+          .filter((u): u is string => typeof u === "string" && /^https?:\/\//i.test(u.trim()))
+          .map((u) => u.trim())
+          .slice(0, 100);
+        if (validUrls.length > 0) {
+          await db.insert(schema.aiImages).values(
+            validUrls.map((imgUrl) => ({
+              idGallery: insertedRow.id,
+              imgUrl,
+              status: 1,
+            })),
+          );
+        }
+      }
+      const rawCharIds = rawData.characterIds;
+      if (Array.isArray(rawCharIds)) {
+        const validCharIds = rawCharIds
+          .map((id) => toOptionalInt(id))
+          .filter((id): id is number => id !== undefined && id > 0);
+        if (validCharIds.length > 0) {
+          await db.insert(schema.galleryCharacter).values(
+            validCharIds.map((idCharacter) => ({
+              idGallery: insertedRow.id,
+              idCharacter,
+            })),
+          );
+        }
+      }
+    }
+
     const rowSlug = "slug" in insertedRow ? (insertedRow.slug as string | null) : null;
     revalidatePublicCache(col, rowSlug);
 
@@ -969,29 +1058,6 @@ export async function PATCH(req: Request) {
   }
 
   try {
-    // Hard full-DB duplicate guard (scales to 100k+ rows via indexed SQL lookup)
-    const candidateName = typeof cleanData.name === "string" ? cleanData.name : "";
-    const candidateSlug = typeof cleanData.slug === "string" ? cleanData.slug : "";
-    if (candidateName || candidateSlug) {
-      const existingMatches = await findExistingMatches(
-        col,
-        candidateName ? [candidateName] : [],
-        candidateSlug ? [candidateSlug] : [],
-      );
-      if (existingMatches.length > 0) {
-        const dup = existingMatches[0];
-        return NextResponse.json(
-          {
-            error: `Bản ghi "${dup.name ?? candidateName}" đã tồn tại trong bảng '${col}' (ID: ${dup.id}, slug: ${dup.slug ?? candidateSlug}). Vui lòng dùng chức năng Cập nhật (PATCH) thay vì thêm mới.`,
-            duplicate: true,
-            existingId: String(dup.id),
-            existingSlug: dup.slug,
-          },
-          { status: 409 },
-        );
-      }
-    }
-
     await resolveCmsImageFields(col, cleanData);
     const updatedRow = await updateInCollection(
       col,
@@ -1003,6 +1069,25 @@ export async function PATCH(req: Request) {
         { error: `Record not found in collection '${col}'` },
         { status: 404 },
       );
+    }
+
+    if (col === "ai_galleries") {
+      const rawImages = body.data.images ?? body.data.imageUrls;
+      if (Array.isArray(rawImages)) {
+        const validUrls = rawImages
+          .filter((u): u is string => typeof u === "string" && /^https?:\/\//i.test(u.trim()))
+          .map((u) => u.trim())
+          .slice(0, 100);
+        if (validUrls.length > 0) {
+          await db.insert(schema.aiImages).values(
+            validUrls.map((imgUrl) => ({
+              idGallery: updatedRow.id,
+              imgUrl,
+              status: 1,
+            })),
+          );
+        }
+      }
     }
 
     const rowSlug = "slug" in updatedRow ? (updatedRow.slug as string | null) : null;
