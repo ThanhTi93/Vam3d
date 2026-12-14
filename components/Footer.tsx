@@ -4,11 +4,18 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { slugify } from "@/lib/utils";
-import { DEFAULT_CATEGORIES } from "@/lib/categories";
+import {
+  CATEGORY_CANONICAL_ALIASES,
+  DEFAULT_CATEGORIES,
+} from "@/lib/categories";
 
 export default function Footer() {
   const pathname = usePathname();
-  const [categories] = useState<any[]>(DEFAULT_CATEGORIES);
+  const [categories] = useState<any[]>(() =>
+    DEFAULT_CATEGORIES.filter(
+      (c) => !CATEGORY_CANONICAL_ALIASES[c.slug.toLowerCase()],
+    ),
+  );
   const [topMovies] = useState<{ id: number; name: string; slug?: string | null }[]>([]);
 
   if (pathname?.startsWith("/admin")) {
@@ -16,7 +23,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="bg-[#090a0f] border-t border-white/5 pt-12 pb-24 md:pb-12 px-4 sm:px-8 mt-16 text-gray-400">
+    <footer className="bg-[#090a0f] border-t border-white/5 pt-10 pb-10 md:pt-12 md:pb-12 px-4 sm:px-8 mt-14 text-gray-400">
       <div className="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-5 gap-8">
         <div className="space-y-4">
           <div className="flex items-center gap-2">

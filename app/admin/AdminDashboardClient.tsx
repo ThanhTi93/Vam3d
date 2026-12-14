@@ -242,7 +242,6 @@ export default function AdminDashboardClient({ initialData }: AdminDashboardClie
       icon: <Users className="w-4 h-4" />,
       subItems: [
         { id: "authors", label: "Tác Giả", count: authors.length },
-        { id: "actors", label: "Diễn Viên", count: actors.length },
         { id: "characters", label: "Nhân Vật", count: characters.length },
       ],
     },
@@ -2717,48 +2716,6 @@ function EpisodesTab({ episodes, movies, actors, characters, plans = [], search,
             </div>
           )}
 
-
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">Diễn viên (chọn nhiều)</label>
-            <div className="relative mb-2">
-              <Search className="absolute left-2.5 top-2 w-3.5 h-3.5 text-gray-500" />
-              <Input
-                type="text"
-                placeholder="Tìm diễn viên..."
-                value={actorSearch}
-                onChange={(e) => setActorSearch(e.target.value)}
-                className="pl-8 bg-[#090a0f] border-white/5 text-[11px] h-8 w-full"
-              />
-            </div>
-            <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto custom-scrollbar p-2 bg-[#090a0f] border border-white/5 rounded-lg">
-              {actors
-                .filter((a: any) => {
-                  if (!actorSearch.trim()) return true;
-                  const q = normalizeSearchText(actorSearch);
-                  return normalizeSearchText(a.name).includes(q);
-                })
-                .map((a: any) => (
-                  <button
-                    type="button"
-                    key={a.id}
-                    onClick={() => setForm(p => ({
-                      ...p,
-                      actorIds: p.actorIds.includes(a.id)
-                        ? p.actorIds.filter(id => id !== a.id)
-                        : [...p.actorIds, a.id]
-                    }))}
-                    className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
-                      form.actorIds.includes(a.id)
-                        ? "bg-orange-500 border-orange-500 text-white"
-                        : "border-white/10 text-gray-400 hover:border-white/30"
-                    }`}
-                  >
-                    {a.name}
-                  </button>
-                ))}
-              {actors.length === 0 && <span className="text-xs text-gray-500 p-1">Không có diễn viên nào</span>}
-            </div>
-          </div>
 
           <div>
             <label className="text-xs text-gray-400 mb-1.5 block">Nhân vật (chọn nhiều)</label>

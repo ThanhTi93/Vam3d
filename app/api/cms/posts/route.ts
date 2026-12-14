@@ -13,7 +13,6 @@ const ALLOWED_CMS_COLLECTIONS = new Set([
   "categories",
   "characters",
   "authors",
-  "actors",
   "episodes",
   "ai_galleries",
   "collections",
@@ -45,12 +44,6 @@ const COLLECTION_MEDIA_SCHEMAS: Record<
     mediaEndpoint: "/api/cms/media",
     mediaFields: [
       { key: "imgUrl", type: "image", label: "Ảnh nhân vật (R2)", aspect: "2:3", allowLogo: false, uploadMode: "direct" },
-    ],
-  },
-  actors: {
-    mediaEndpoint: "/api/cms/media",
-    mediaFields: [
-      { key: "imgUrl", type: "image", label: "Ảnh diễn viên (R2)", aspect: "1:1", allowLogo: false, uploadMode: "direct" },
     ],
   },
   episodes: {
@@ -777,7 +770,6 @@ export async function GET(req: Request) {
         categoriesRows,
         charactersRows,
         authorsRows,
-        actorsRows,
         episodesRows,
         galleriesRows,
         collectionsRows,
@@ -787,7 +779,6 @@ export async function GET(req: Request) {
         db.select().from(schema.categories).limit(100),
         db.select().from(schema.characters).orderBy(desc(schema.characters.id)).limit(100),
         db.select().from(schema.authors).limit(100),
-        db.select().from(schema.actors).limit(100),
         db
           .select({
             id: schema.episodes.id,
@@ -828,7 +819,6 @@ export async function GET(req: Request) {
           categories: categoriesRows,
           characters: charactersRows,
           authors: authorsRows,
-          actors: actorsRows,
           episodes: episodesRows,
           ai_galleries: galleriesRows,
           collections: collectionsRows,

@@ -21,7 +21,12 @@ import MovieCard from "@/components/MovieCard";
 import RankingsSidebar from "@/components/RankingsSidebar";
 import AdGalleryNativeBanner from "@/components/AdGalleryNativeBanner";
 import { Movie } from "@/types";
-import { DEFAULT_CATEGORIES, CategoryFAQ } from "@/lib/categories";
+import {
+  DEFAULT_CATEGORIES,
+  IMAGE_CATEGORY_SLUGS,
+  PRIMARY_NAV_CATEGORY_SLUGS,
+  CategoryFAQ,
+} from "@/lib/categories";
 import { slugify } from "@/lib/utils";
 
 interface CategoryCatalogProps {
@@ -59,9 +64,22 @@ export default function CategoryCatalog({
   const [isDescExpanded, setIsDescExpanded] = useState<boolean>(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
-  const availableCategories = allCategories && allCategories.length > 0 
-    ? allCategories 
-    : DEFAULT_CATEGORIES;
+  const availableCategories = React.useMemo(() => {
+    const raw =
+      allCategories && allCategories.length > 0
+        ? allCategories
+        : DEFAULT_CATEGORIES;
+    const priorityMap = new Map<string, number>(
+      PRIMARY_NAV_CATEGORY_SLUGS.map((s, idx) => [s, idx]),
+    );
+    return [...raw].sort((a, b) => {
+      const sa = (a.slug || slugify(a.name)).toLowerCase();
+      const sb = (b.slug || slugify(b.name)).toLowerCase();
+      const pa = priorityMap.has(sa) ? priorityMap.get(sa)! : 999;
+      const pb = priorityMap.has(sb) ? priorityMap.get(sb)! : 999;
+      return pa - pb;
+    });
+  }, [allCategories]);
 
   const [currentPage, setCurrentPage] = useState<number>(1);
   const pageSize = 16;
@@ -220,6 +238,65 @@ export default function CategoryCatalog({
               ))}
             </div>
           )}
+
+          {/* Hub & Spoke Cross-Links (Image <-> Gallery / Movie AI Pillars) */}
+          {IMAGE_CATEGORY_SLUGS.has(currentSlugClean) ? (
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <Link
+                href="/gallery"
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 px-3.5 py-2 rounded-xl shadow-md shadow-orange-500/20 transition-all"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                Khám phá Kho Bộ Sưu Tập Ảnh AI 4K →
+              </Link>
+              <Link
+                href="/sex-ai"
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-300 bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-2 rounded-xl transition-all"
+              >
+                Xem Phim Sex AI 3D →
+              </Link>
+            </div>
+          ) : (
+            (currentSlugClean === "sex-ai" ||
+              currentSlugClean === "ai" ||
+              currentSlugClean === "sex-3d") && (
+              <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
+                <span className="text-gray-400 font-medium">Cụm liên quan:</span>
+                {currentSlugClean !== "sex-ai" && (
+                  <Link
+                    href="/sex-ai"
+                    prefetch={false}
+                    className="text-orange-400 hover:text-orange-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-lg font-semibold"
+                  >
+                    Phim Sex AI 3D
+                  </Link>
+                )}
+                <Link
+                  href="/anh-sex-ai"
+                  prefetch={false}
+                  className="text-orange-400 hover:text-orange-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-lg font-semibold"
+                >
+                  Ảnh Sex AI 4K
+                </Link>
+                <Link
+                  href="/gallery"
+                  prefetch={false}
+                  className="text-orange-400 hover:text-orange-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-lg font-semibold"
+                >
+                  Kho Bộ Sưu Tập AI
+                </Link>
+                <Link
+                  href="/hoat-hinh-3d-trung-quoc"
+                  prefetch={false}
+                  className="text-orange-400 hover:text-orange-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-lg font-semibold"
+                >
+                  Hoạt Hình 3D Trung Quốc
+                </Link>
+              </div>
+            )
+          )}
         </div>
       </header>
 
@@ -309,13 +386,13 @@ export default function CategoryCatalog({
                               : `/${encodeURIComponent(currentSlugClean)}?page=${safeCurrentPage - 1}`
                           }
                           prefetch={false}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 transition-all"
+                          className="inline-flex items-center gap-1 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 transition-all"
                         >
                           <ChevronLeft className="w-4 h-4" />
                           <span>Trước</span>
                         </Link>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 opacity-40 cursor-not-allowed">
+                        <span className="inline-flex items-center gap-1 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 opacity-40 cursor-not-allowed">
                           <ChevronLeft className="w-4 h-4" />
                           <span>Trước</span>
                         </span>
@@ -379,7 +456,7 @@ export default function CategoryCatalog({
                                 }
                               }}
                               aria-current={isActive ? "page" : undefined}
-                              className={`w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center ${
+                              className={`min-w-[40px] h-10 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center ${
                                 isActive
                                   ? "bg-gradient-to-r from-orange-600 to-amber-500 text-white shadow-md shadow-orange-500/20"
                                   : "bg-[#131520] border border-white/10 text-gray-400 hover:text-white hover:border-white/20"
@@ -396,13 +473,13 @@ export default function CategoryCatalog({
                         <Link
                           href={`/${encodeURIComponent(currentSlugClean)}?page=${safeCurrentPage + 1}`}
                           prefetch={false}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 transition-all"
+                          className="inline-flex items-center gap-1 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 transition-all"
                         >
                           <span>Sau</span>
                           <ChevronRight className="w-4 h-4" />
                         </Link>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 opacity-40 cursor-not-allowed">
+                        <span className="inline-flex items-center gap-1 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 opacity-40 cursor-not-allowed">
                           <span>Sau</span>
                           <ChevronRight className="w-4 h-4" />
                         </span>

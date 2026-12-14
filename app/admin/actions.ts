@@ -5095,7 +5095,6 @@ export async function getSeoIndexingDataAction() {
       { url: `${siteUrl}/gallery`, type: "tinh" as const, title: "Bộ Sưu Tập AI 4K" },
       { url: `${siteUrl}/nhan-vat`, type: "tinh" as const, title: "Danh Sách Nhân Vật 3D" },
       { url: `${siteUrl}/tac-gia`, type: "tinh" as const, title: "Tác Giả & Hãng Sản Xuất" },
-      { url: `${siteUrl}/dien-vien`, type: "tinh" as const, title: "Diễn Viên Lồng Tiếng" },
       { url: `${siteUrl}/gioi-thieu`, type: "tinh" as const, title: "Giới Thiệu Website" },
       { url: `${siteUrl}/chinh-sach-bao-mat`, type: "tinh" as const, title: "Chính Sách Bảo Mật" },
       { url: `${siteUrl}/dieu-khoan-su-dung`, type: "tinh" as const, title: "Điều Khoản Sử Dụng" },

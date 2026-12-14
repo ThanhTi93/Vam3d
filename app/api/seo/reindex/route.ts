@@ -33,7 +33,6 @@ export async function POST() {
     siteUrl,
     `${siteUrl}/phim-hot`,
     `${siteUrl}/tac-gia`,
-    `${siteUrl}/dien-vien`,
     `${siteUrl}/nhan-vat`,
     `${siteUrl}/gallery`,
     `${siteUrl}/gioi-thieu`,

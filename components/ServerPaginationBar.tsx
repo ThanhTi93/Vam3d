@@ -61,13 +61,13 @@ export default function ServerPaginationBar({
           <Link
             href={buildHref(page - 1)}
             prefetch={false}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 transition-all"
+            className="inline-flex items-center gap-1 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 transition-all"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>Trước</span>
           </Link>
         ) : (
-          <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 opacity-40 cursor-not-allowed">
+          <span className="inline-flex items-center gap-1 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 opacity-40 cursor-not-allowed">
             <ChevronLeft className="w-4 h-4" />
             <span>Trước</span>
           </span>
@@ -89,7 +89,7 @@ export default function ServerPaginationBar({
                 href={buildHref(item)}
                 prefetch={false}
                 aria-current={isActive ? "page" : undefined}
-                className={`w-8 h-8 rounded-lg text-xs font-bold transition-all inline-flex items-center justify-center ${
+                className={`min-w-[40px] h-10 px-2 rounded-lg text-xs font-bold transition-all inline-flex items-center justify-center ${
                   isActive
                     ? "bg-gradient-to-r from-orange-600 to-amber-500 text-white shadow-md shadow-orange-500/20"
                     : "bg-[#131520] border border-white/10 text-gray-400 hover:text-white hover:border-white/20"
@@ -105,13 +105,13 @@ export default function ServerPaginationBar({
           <Link
             href={buildHref(page + 1)}
             prefetch={false}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 transition-all"
+            className="inline-flex items-center gap-1 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 transition-all"
           >
             <span>Sau</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         ) : (
-          <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 opacity-40 cursor-not-allowed">
+          <span className="inline-flex items-center gap-1 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 opacity-40 cursor-not-allowed">
             <span>Sau</span>
             <ChevronRight className="w-4 h-4" />
           </span>

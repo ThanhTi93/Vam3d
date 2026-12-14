@@ -12,7 +12,11 @@ import { useAuth } from "@/app/context/AuthContext";
 import { updateUserAvatar } from "@/lib/auth/actions";
 import { getBunnyImageUrl, getUserAvatarUrl, slugify } from "@/lib/utils";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { DEFAULT_CATEGORIES } from "@/lib/categories";
+import {
+  CATEGORY_CANONICAL_ALIASES,
+  DEFAULT_CATEGORIES,
+  PRIMARY_NAV_CATEGORY_SLUGS,
+} from "@/lib/categories";
 import AvatarFrame from "@/components/ranking/AvatarFrame";
 
 const AvatarUpload = React.lazy(() => import("@/app/components/AvatarUpload"));
@@ -76,8 +80,8 @@ function SearchInput() {
       <input
         type="text"
         id="movie-search"
-        placeholder="Tìm phim, đạo diễn, diễn viên..."
-        aria-label="Tìm kiếm phim, đạo diễn, diễn viên"
+        placeholder="Tìm phim, nhân vật, tác giả..."
+        aria-label="Tìm kiếm phim, nhân vật, tác giả"
         value={searchQuery}
         onChange={(e) => handleSearchChange(e.target.value)}
         className="w-full h-[38px] bg-[#161925] border border-white/5 rounded-full py-2 pl-4 pr-10 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-orange-500 transition-colors"
@@ -112,7 +116,23 @@ export default function Header() {
     return () => window.removeEventListener("click", closeMenu);
   }, []);
 
-  const [categories] = useState<any[]>(DEFAULT_CATEGORIES);
+  const [categories] = useState<any[]>(() => {
+    const primaryOrder = new Map<string, number>(
+      PRIMARY_NAV_CATEGORY_SLUGS.map((slug, idx) => [slug, idx]),
+    );
+    const primaryItems = DEFAULT_CATEGORIES.filter((c) =>
+      primaryOrder.has(c.slug.toLowerCase()),
+    ).sort(
+      (a, b) =>
+        (primaryOrder.get(a.slug.toLowerCase()) ?? 99) -
+        (primaryOrder.get(b.slug.toLowerCase()) ?? 99),
+    );
+    return primaryItems.length > 0
+      ? primaryItems
+      : DEFAULT_CATEGORIES.filter(
+          (c) => !CATEGORY_CANONICAL_ALIASES[c.slug.toLowerCase()],
+        ).slice(0, 12);
+  });
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isMobileCategoryOpen, setIsMobileCategoryOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -135,8 +155,8 @@ export default function Header() {
     <header className={`sticky top-0 z-40 transition-all duration-300 ${isScrolled
         ? "bg-[#090a0f]/80 backdrop-blur-lg border-b border-white/10 shadow-lg"
         : "bg-transparent border-b border-transparent"
-      } py-4 px-4 sm:px-8`}>
-      <div className="max-w-[1600px] w-full mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      } py-2.5 sm:py-4 px-3 sm:px-8`}>
+      <div className="max-w-[1600px] w-full mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 md:gap-4">
 
         {/* Logo + Desktop Nav */}
         <div className="flex items-center justify-between md:justify-start gap-8">
@@ -228,18 +248,6 @@ export default function Header() {
             >
               Nhân Vật
               {pathname.startsWith("/nhan-vat") && (
-                <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-orange-500 to-amber-400 rounded-full" />
-              )}
-            </Link>
-
-            <Link
-              href="/dien-vien"
-              prefetch={false}
-              className={`text-sm font-semibold tracking-wide transition-colors duration-200 relative group ${pathname.startsWith("/dien-vien") ? "text-orange-500" : "text-gray-400 hover:text-white"
-                }`}
-            >
-              Diễn Viên
-              {pathname.startsWith("/dien-vien") && (
                 <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-orange-500 to-amber-400 rounded-full" />
               )}
             </Link>
@@ -567,15 +575,6 @@ export default function Header() {
               }`}
           >
             Nhân Vật
-          </Link>
-          <Link
-            href="/dien-vien"
-            prefetch={false}
-            onClick={() => setShowMobileMenu(false)}
-            className={`text-sm font-bold py-1 ${pathname === "/dien-vien" ? "text-orange-500" : "text-gray-400"
-              }`}
-          >
-            Diễn Viên
           </Link>
           <Link
             href="/tac-gia"

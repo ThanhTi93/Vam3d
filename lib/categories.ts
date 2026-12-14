@@ -20,12 +20,33 @@ export const CATEGORY_CANONICAL_ALIASES: Record<string, string> = {
   "hoat-hinh-3d-trung-quoc-vietsub": "/hoat-hinh-3d-trung-quoc",
   "hoat-hinh-3d-trung-quoc-moi": "/hoat-hinh-3d-trung-quoc",
   "hh-trung-quoc": "/hoat-hinh-3d-trung-quoc",
-  "china-animation": "/hoat-hinh-3d-trung-quoc",
-  "phim-le-moi-nhat": "/phim-le",
   "javhd": "/phim-sex-jav-hd",
   "vam3d": "/",
   "vam-3d-android": "/",
 };
+
+/** Top 12 pillar categories backed by 90-day GSC traffic (prioritized in Header & Category pills). */
+export const PRIMARY_NAV_CATEGORY_SLUGS = [
+  "sex-ai",
+  "sex-3d",
+  "hentai-3d",
+  "ai",
+  "hoat-hinh-3d-trung-quoc",
+  "tien-hiep-18",
+  "anh-sex-ai",
+  "anh-sex-3d",
+  "phim-3d-thuyet-minh",
+  "3d-khong-che",
+  "anime-3d-nhat-ban",
+  "cosplay-18",
+] as const;
+
+export const IMAGE_CATEGORY_SLUGS = new Set([
+  "anh-sex-ai",
+  "anh-sex-3d",
+  "anh-sex",
+  "anh-3d",
+]);
 
 export const DEFAULT_CATEGORIES: CategoryItem[] = [
   { 

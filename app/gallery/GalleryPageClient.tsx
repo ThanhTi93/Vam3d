@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { HomeGalleryGrid, GalleryDetailModal } from "@/components/GalleryComponents";
 import AdGalleryNativeBanner from "@/components/AdGalleryNativeBanner";
@@ -176,6 +177,37 @@ export default function GalleryPageClient({
 
   return (
     <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-8">
+      <div className="mb-5 flex flex-wrap items-center gap-2 text-xs">
+        <span className="text-gray-400 font-semibold">Khám phá nhanh:</span>
+        <Link
+          href="/sex-ai"
+          prefetch={false}
+          className="px-3 py-1.5 rounded-lg bg-[#131520] border border-white/10 text-orange-400 hover:border-orange-500/50 font-semibold transition-colors"
+        >
+          Phim Sex AI 3D
+        </Link>
+        <Link
+          href="/anh-sex-ai"
+          prefetch={false}
+          className="px-3 py-1.5 rounded-lg bg-[#131520] border border-white/10 text-gray-200 hover:text-orange-400 hover:border-orange-500/50 font-semibold transition-colors"
+        >
+          Ảnh Sex AI 4K
+        </Link>
+        <Link
+          href="/anh-sex-3d"
+          prefetch={false}
+          className="px-3 py-1.5 rounded-lg bg-[#131520] border border-white/10 text-gray-200 hover:text-orange-400 hover:border-orange-500/50 font-semibold transition-colors"
+        >
+          Ảnh Sex 3D
+        </Link>
+        <Link
+          href="/nhan-vat"
+          prefetch={false}
+          className="px-3 py-1.5 rounded-lg bg-[#131520] border border-white/10 text-gray-200 hover:text-orange-400 hover:border-orange-500/50 font-semibold transition-colors"
+        >
+          Kho Nhân Vật 3D
+        </Link>
+      </div>
       <HomeGalleryGrid 
         galleries={galleries} 
         onSelectGallery={handleSelectGallery} 

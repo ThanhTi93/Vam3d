@@ -38,10 +38,10 @@ export default function MovieCard({
         />
 
         <div className="absolute top-2 left-2 z-10 flex flex-col gap-1">
-          <span className="bg-orange-500 text-white font-bold text-[9px] uppercase px-1.5 py-0.5 rounded-sm tracking-wide shadow-sm select-none text-center">
+          <span className="bg-orange-500 text-white font-bold text-[11px] leading-tight uppercase px-1.5 py-0.5 rounded-sm tracking-wide shadow-sm select-none text-center">
             {movie.quality}
           </span>
-          <span className="bg-black/60 text-gray-300 font-medium text-[9px] px-1.5 py-0.5 rounded-sm border border-white/10 select-none text-center">
+          <span className="bg-black/60 text-gray-200 font-medium text-[11px] leading-tight px-1.5 py-0.5 rounded-sm border border-white/10 select-none text-center">
             {movie.sub}
           </span>
         </div>
