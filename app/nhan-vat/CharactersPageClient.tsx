@@ -3,9 +3,11 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Search, User2, ChevronRight } from "lucide-react";
 import { getBunnyImageUrl } from "@/lib/utils";
 import AdGalleryNativeBanner from "@/components/AdGalleryNativeBanner";
+import ServerPaginationBar from "@/components/ServerPaginationBar";
 
 interface Character {
   id: number;
@@ -19,20 +21,41 @@ interface Character {
 
 interface CharactersPageClientProps {
   characters: Character[];
+  initialQuery?: string;
+  pagination?: {
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+  };
 }
 
-export default function CharactersPageClient({ characters }: CharactersPageClientProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+export default function CharactersPageClient({
+  characters,
+  initialQuery = "",
+  pagination,
+}: CharactersPageClientProps) {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
 
-  const filteredCharacters = characters.filter((c) => {
-    const q = searchQuery.toLowerCase();
-    return (
-      c.name.toLowerCase().includes(q) ||
-      (c.nameEn && c.nameEn.toLowerCase().includes(q)) ||
-      (c.nameZh && c.nameZh.toLowerCase().includes(q)) ||
-      (c.movie && c.movie.name.toLowerCase().includes(q))
-    );
-  });
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    router.push(trimmed ? `/nhan-vat?q=${encodeURIComponent(trimmed)}` : "/nhan-vat");
+  };
+
+  const filteredCharacters =
+    searchQuery.trim() === initialQuery.trim()
+      ? characters
+      : characters.filter((c) => {
+          const q = searchQuery.toLowerCase();
+          return (
+            c.name.toLowerCase().includes(q) ||
+            (c.nameEn && c.nameEn.toLowerCase().includes(q)) ||
+            (c.nameZh && c.nameZh.toLowerCase().includes(q)) ||
+            (c.movie && c.movie.name.toLowerCase().includes(q))
+          );
+        });
 
   return (
     <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-8">
@@ -48,16 +71,22 @@ export default function CharactersPageClient({ characters }: CharactersPageClien
         </div>
 
         {/* Search Box */}
-        <div className="relative w-full md:w-80">
+        <form onSubmit={handleSearchSubmit} className="relative w-full md:w-80">
           <input
             type="text"
-            placeholder="Tìm theo tên Việt, Anh, Trung, Phim..."
+            placeholder="Tìm theo tên Việt, Anh, Trung (Enter)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-[#131520] border border-white/5 rounded-full py-2 pl-4 pr-10 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-orange-500 transition-colors"
           />
-          <Search className="absolute right-3.5 top-2.5 w-4 h-4 text-gray-500" />
-        </div>
+          <button
+            type="submit"
+            aria-label="Tìm nhân vật"
+            className="absolute right-3.5 top-2.5 text-gray-500 hover:text-orange-400"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+        </form>
       </div>
 
       <AdGalleryNativeBanner className="mb-8" refreshKey="nhan-vat-index" />
@@ -128,6 +157,18 @@ export default function CharactersPageClient({ characters }: CharactersPageClien
             Thử tìm kiếm với tên hoặc từ khoá khác.
           </p>
         </div>
+      )}
+
+      {pagination && (
+        <ServerPaginationBar
+          basePath="/nhan-vat"
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          pageSize={pagination.pageSize}
+          itemLabel="nhân vật"
+          queryParams={{ q: initialQuery || undefined }}
+        />
       )}
     </main>
   );

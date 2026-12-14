@@ -14,6 +14,19 @@ export interface CategoryItem {
   faqs?: CategoryFAQ[];
 }
 
+export const CATEGORY_CANONICAL_ALIASES: Record<string, string> = {
+  "girl-xinh": "/gai-xinh",
+  "hhtq3d-sex": "/hhtq-sex",
+  "hoat-hinh-3d-trung-quoc-vietsub": "/hoat-hinh-3d-trung-quoc",
+  "hoat-hinh-3d-trung-quoc-moi": "/hoat-hinh-3d-trung-quoc",
+  "hh-trung-quoc": "/hoat-hinh-3d-trung-quoc",
+  "china-animation": "/hoat-hinh-3d-trung-quoc",
+  "phim-le-moi-nhat": "/phim-le",
+  "javhd": "/phim-sex-jav-hd",
+  "vam3d": "/",
+  "vam-3d-android": "/",
+};
+
 export const DEFAULT_CATEGORIES: CategoryItem[] = [
   { 
     id: 1, 

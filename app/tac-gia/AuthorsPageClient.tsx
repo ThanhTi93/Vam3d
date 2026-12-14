@@ -3,8 +3,10 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Search, PenTool, BookOpen, Film, ChevronRight, Sparkles, Star } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import ServerPaginationBar from "@/components/ServerPaginationBar";
 import { getBunnyImageUrl } from "@/lib/utils";
 
 interface Author {
@@ -17,21 +19,43 @@ interface Author {
 
 interface AuthorsPageClientProps {
   authors: Author[];
+  initialQuery?: string;
+  pagination?: {
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+  };
 }
 
-export default function AuthorsPageClient({ authors }: AuthorsPageClientProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+export default function AuthorsPageClient({
+  authors,
+  initialQuery = "",
+  pagination,
+}: AuthorsPageClientProps) {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
 
-  const filteredAuthors = authors.filter((a) => {
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return true;
-    const matchName = a.name.toLowerCase().includes(q);
-    const matchDesc = a.description?.toLowerCase().includes(q) || false;
-    const matchMovie = a.movies?.some((m: any) => m.name.toLowerCase().includes(q)) || false;
-    return matchName || matchDesc || matchMovie;
-  });
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    router.push(trimmed ? `/tac-gia?q=${encodeURIComponent(trimmed)}` : "/tac-gia");
+  };
+
+  const filteredAuthors =
+    searchQuery.trim() === initialQuery.trim()
+      ? authors
+      : authors.filter((a) => {
+          const q = searchQuery.toLowerCase().trim();
+          if (!q) return true;
+          const matchName = a.name.toLowerCase().includes(q);
+          const matchDesc = a.description?.toLowerCase().includes(q) || false;
+          const matchMovie = a.movies?.some((m: any) => m.name.toLowerCase().includes(q)) || false;
+          return matchName || matchDesc || matchMovie;
+        });
 
   const totalWorks = authors.reduce((sum, a) => sum + (a.movies?.length || 0), 0);
+  const totalAuthorsCount = pagination?.totalItems ?? authors.length;
 
   return (
     <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-8 animate-in fade-in duration-300">
@@ -54,7 +78,7 @@ export default function AuthorsPageClient({ authors }: AuthorsPageClientProps) {
                 <PenTool className="w-3 h-3" /> Tác Giả &amp; Tác Phẩm
               </span>
               <span className="text-xs font-bold text-gray-300 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">
-                {authors.length} tác giả · {totalWorks} tác phẩm
+                {totalAuthorsCount} tác giả · {totalWorks} tác phẩm
               </span>
             </div>
 
@@ -68,16 +92,22 @@ export default function AuthorsPageClient({ authors }: AuthorsPageClientProps) {
           </div>
 
           {/* Search Box */}
-          <div className="relative w-full md:w-80 shrink-0">
-            <Search className="absolute left-3.5 top-3 w-4 h-4 text-gray-500" />
+          <form onSubmit={handleSearchSubmit} className="relative w-full md:w-80 shrink-0">
+            <button
+              type="submit"
+              aria-label="Tìm tác giả"
+              className="absolute left-3.5 top-3 text-gray-500 hover:text-orange-400"
+            >
+              <Search className="w-4 h-4" />
+            </button>
             <input
               type="text"
-              placeholder="Tìm tên tác giả, tác phẩm..."
+              placeholder="Tìm tên tác giả (Enter)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-[#090a0f] border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-orange-500/50 shadow-inner transition-colors"
             />
-          </div>
+          </form>
         </div>
       </section>
 
@@ -193,6 +223,18 @@ export default function AuthorsPageClient({ authors }: AuthorsPageClientProps) {
             Vui lòng thử tìm kiếm với tên tác giả hoặc tác phẩm khác.
           </p>
         </div>
+      )}
+
+      {pagination && (
+        <ServerPaginationBar
+          basePath="/tac-gia"
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          pageSize={pagination.pageSize}
+          itemLabel="tác giả"
+          queryParams={{ q: initialQuery || undefined }}
+        />
       )}
     </main>
   );

@@ -1,18 +1,33 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getMoviesByCategory, getAllMovies, getAllCategories } from "@/lib/db/queries";
+import { notFound, permanentRedirect } from "next/navigation";
+import {
+  getMoviesByCategoryPaginated,
+  getTopViewedMovies,
+  getAllCategories,
+} from "@/lib/db/queries";
 import CategoryCatalog from "@/components/CategoryCatalog";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { slugify, getSiteUrl, getBunnyImageUrl } from "@/lib/utils";
-import { getCategoryDetails, findMatchingCategory } from "@/lib/categories";
+import {
+  CATEGORY_CANONICAL_ALIASES,
+  getCategoryDetails,
+  findMatchingCategory,
+} from "@/lib/categories";
 
 interface PageProps {
   params: Promise<{ categoryName: string }>;
+  searchParams?: Promise<{ page?: string; q?: string; genre?: string }>;
 }
 
 // Generate dynamic metadata for search engine indexing
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: PageProps): Promise<Metadata> {
   const { categoryName } = await params;
+  const sp = searchParams ? await searchParams : {};
+  const hasFilterQuery = Boolean(sp?.q?.trim() || sp?.genre?.trim());
+  const currentPage = Math.max(1, Number.parseInt(sp?.page || "1", 10) || 1);
 
   let categories: any[] = [];
   try {
@@ -36,12 +51,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const titleName = categoryDetails.name;
   const siteUrl = getSiteUrl();
   const canonicalSlug = cat?.slug || defaultCategory?.slug || encodeURIComponent(categoryName);
-  const categoryUrl = `${siteUrl}/${canonicalSlug}`;
+  const categoryUrl =
+    currentPage > 1
+      ? `${siteUrl}/${canonicalSlug}?page=${currentPage}`
+      : `${siteUrl}/${canonicalSlug}`;
   
   const isImageCategory = titleName.toLowerCase().startsWith("ảnh") || titleName.toLowerCase().includes("bộ sưu tập");
-  const title = isImageCategory
+  const baseTitle = isImageCategory
     ? `${titleName} 4K Sắc Nét Mới Nhất 2026 | Vam3D`
     : `Phim ${titleName} Vietsub 4K Mới Nhất 2026 | Vam3D`;
+  const title = currentPage > 1 ? `${baseTitle} – Trang ${currentPage}` : baseTitle;
 
   const description = (
     categoryDetails.description ||
@@ -91,10 +110,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       images: [`${siteUrl}/og-image.jpg`],
     },
     robots: {
-      index: true,
+      index: !hasFilterQuery,
       follow: true,
       googleBot: {
-        index: true,
+        index: !hasFilterQuery,
         follow: true,
         "max-video-preview": -1,
         "max-image-preview": "large",
@@ -118,8 +137,14 @@ export async function generateStaticParams() {
   ];
 }
 
-export default async function DynamicCategoryPage({ params }: PageProps) {
+export default async function DynamicCategoryPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { categoryName } = await params;
+  const sp = searchParams ? await searchParams : {};
+  const requestedPage = Math.max(1, Number.parseInt(sp?.page || "1", 10) || 1);
+  const pageSize = 16;
 
   let allDbCategories: any[] = [];
   try {
@@ -133,6 +158,15 @@ export default async function DynamicCategoryPage({ params }: PageProps) {
     defaultCategory,
   } = findMatchingCategory(categoryName, allDbCategories, slugify);
 
+  const aliasTarget =
+    CATEGORY_CANONICAL_ALIASES[inputSlug] ||
+    (targetCategory?.slug
+      ? CATEGORY_CANONICAL_ALIASES[targetCategory.slug.toLowerCase()]
+      : undefined);
+  if (aliasTarget) {
+    permanentRedirect(aliasTarget);
+  }
+
   if (!targetCategory && !defaultCategory) {
     notFound();
   }
@@ -144,31 +178,37 @@ export default async function DynamicCategoryPage({ params }: PageProps) {
   const categoryUrl = `${siteUrl}/${canonicalSlug}`;
 
   let movies: any[] = [];
-  let allMovies: any[] = [];
+  let topMovies: any[] = [];
+  let paginationMeta = {
+    page: requestedPage,
+    pageSize,
+    totalItems: 0,
+    totalPages: 1,
+  };
   try {
-    const [catMovies, topMovies] = await Promise.all([
-      getMoviesByCategory(targetCategory?.slug || targetCategory?.name || decodedCategory).catch(() => []),
-      getAllMovies(30).catch(() => []),
+    const [pagedResult, sidebarTopMovies] = await Promise.all([
+      getMoviesByCategoryPaginated({
+        categoryIdentifier:
+          targetCategory?.slug || targetCategory?.name || decodedCategory,
+        page: requestedPage,
+        pageSize,
+      }),
+      getTopViewedMovies(5).catch(() => []),
     ]);
-    movies = catMovies || [];
-    allMovies = topMovies || [];
-
-    // Fallback: match by category name/slug if direct category query returned empty
-    if (movies.length === 0 && allMovies.length > 0) {
-      const matched = allMovies.filter((m: any) =>
-        m?.movieCategories?.some((mc: any) =>
-          mc?.category?.name?.toLowerCase().includes(inputSlug) ||
-          slugify(mc?.category?.name || "").includes(inputSlug)
-        )
-      );
-      movies = matched;
-    }
+    movies = pagedResult.items || [];
+    topMovies = sidebarTopMovies || [];
+    paginationMeta = {
+      page: pagedResult.page,
+      pageSize: pagedResult.pageSize,
+      totalItems: pagedResult.totalItems,
+      totalPages: pagedResult.totalPages,
+    };
   } catch (err) {
     console.error("Error loading category movies:", err);
   }
 
-  // Format to expected Movie model shape
-  const formattedMovies = (movies || []).map((m: any) => ({
+  // Format to slim Movie model shape for client catalog (avoids ~650KB bloated RSC episode payload)
+  const formatSlimMovie = (m: any) => ({
     id: m?.id?.toString() || "",
     slug: m?.slug || "",
     title: m?.name || "",
@@ -186,59 +226,17 @@ export default async function DynamicCategoryPage({ params }: PageProps) {
     duration: m?.duration ? `${m.duration} phút` : "—",
     quality: m?.quality || "HD",
     sub: m?.sub || "Vietsub",
-    director: m?.author?.name || "—",
-    cast: m?.movieActors?.map((ma: any) => ma?.actor?.name) || [],
-    description: m?.description || "",
-    videoUrl: m?.episodes?.[0]?.url || "",
+    director: "—",
+    cast: [],
+    description: "",
+    videoUrl: "",
     views: m?.viewCount || 0,
     isHot: m?.isHot || false,
-    episodes: m?.episodes?.map((ep: any) => ({
-      id: ep?.id,
-      name: ep?.name || `Tập ${ep?.id}`,
-      url: ep?.url || "",
-      banner: ep?.banner || "",
-      mobileBanner: ep?.mobileBanner || "",
-      bunnyVideoId: ep?.bunnyVideoId,
-      bunnyStatus: ep?.bunnyStatus,
-      duration: ep?.duration || 0,
-    })) || [],
-  }));
+    episodes: [],
+  });
 
-  const formattedAllMovies = (allMovies || []).map((m: any) => ({
-    id: m?.id?.toString() || "",
-    slug: m?.slug || "",
-    title: m?.name || "",
-    originalTitle: m?.originalTitle || "",
-    thumbnail: m?.imgUrl || "",
-    mobileThumbnail: m?.mobileImgUrl || "",
-    banner: m?.banner || m?.imgUrl || "",
-    category: (m?.movieCategories?.[0]?.category?.name === "phim-bo" ? "phim-bo" : 
-              m?.movieCategories?.[0]?.category?.name === "hoat-hinh" ? "hoat-hinh" :
-              m?.movieCategories?.[0]?.category?.name === "chieu-rap" ? "chieu-rap" : "phim-le") as any,
-    genres: m?.movieCategories?.map((mc: any) => mc?.category?.name).filter(Boolean) || [],
-    rating: typeof m?.rating === "string" ? parseFloat(m?.rating) : m?.rating || 0.0,
-    votes: m?.likeCount || 0,
-    year: m?.year || 2026,
-    duration: m?.duration ? `${m.duration} phút` : "—",
-    quality: m?.quality || "HD",
-    sub: m?.sub || "Vietsub",
-    director: m?.author?.name || "—",
-    cast: m?.movieActors?.map((ma: any) => ma?.actor?.name) || [],
-    description: m?.description || "",
-    videoUrl: m?.episodes?.[0]?.url || "",
-    views: m?.viewCount || 0,
-    isHot: m?.isHot || false,
-    episodes: m?.episodes?.map((ep: any) => ({
-      id: ep?.id,
-      name: ep?.name || `Tập ${ep?.id}`,
-      url: ep?.url || "",
-      banner: ep?.banner || "",
-      mobileBanner: ep?.mobileBanner || "",
-      bunnyVideoId: ep?.bunnyVideoId,
-      bunnyStatus: ep?.bunnyStatus,
-      duration: ep?.duration || 0,
-    })) || [],
-  }));
+  const formattedMovies = (movies || []).map(formatSlimMovie);
+  const formattedAllMovies = (topMovies || []).map(formatSlimMovie);
 
   // Build JSON-LD Collection & ItemList Schemas for SEO
   const collectionSchema = {
@@ -260,7 +258,7 @@ export default async function DynamicCategoryPage({ params }: PageProps) {
     mainEntity: {
       "@type": "ItemList",
       name: `Danh Sách Phim ${titleName}`,
-      numberOfItems: formattedMovies.length,
+      numberOfItems: paginationMeta.totalItems || formattedMovies.length,
       itemListElement: formattedMovies.slice(0, 24).map((movie, index) => ({
         "@type": "ListItem",
         position: index + 1,
@@ -315,11 +313,14 @@ export default async function DynamicCategoryPage({ params }: PageProps) {
           categoryFaqs={categoryDetails.faqs || []}
           movies={formattedMovies}
           allMovies={formattedAllMovies}
-          allCategories={allDbCategories.map((c) => ({
-            id: c.id,
-            name: c.name,
-            slug: c.slug || slugify(c.name),
-          }))}
+          serverPagination={paginationMeta}
+          allCategories={allDbCategories
+            .map((c) => ({
+              id: c.id,
+              name: c.name,
+              slug: c.slug || slugify(c.name),
+            }))
+            .filter((c) => !CATEGORY_CANONICAL_ALIASES[c.slug.toLowerCase()])}
         />
       </div>
     </>

@@ -33,6 +33,12 @@ interface CategoryCatalogProps {
   categoryFaqs?: CategoryFAQ[];
   movies: Movie[];
   allMovies: Movie[];
+  serverPagination?: {
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+  };
   allCategories?: { id: number; name: string; slug: string }[];
 }
 
@@ -45,6 +51,7 @@ export default function CategoryCatalog({
   categoryFaqs = [],
   movies,
   allMovies,
+  serverPagination,
   allCategories,
 }: CategoryCatalogProps) {
   const [selectedGenre, setSelectedGenre] = useState<string>("Tất cả");
@@ -106,11 +113,26 @@ export default function CategoryCatalog({
   };
 
   const filteredMovies = getFilteredMovies();
-  const totalItems = filteredMovies.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-  const safeCurrentPage = Math.min(currentPage, totalPages);
-  const startIndex = (safeCurrentPage - 1) * pageSize;
-  const paginatedMovies = filteredMovies.slice(startIndex, startIndex + pageSize);
+  const isServerPaged =
+    Boolean(serverPagination) &&
+    selectedGenre === "Tất cả" &&
+    !searchQuery.trim();
+  const effectivePageSize = isServerPaged
+    ? serverPagination!.pageSize
+    : pageSize;
+  const totalItems = isServerPaged
+    ? serverPagination!.totalItems
+    : filteredMovies.length;
+  const totalPages = isServerPaged
+    ? Math.max(1, serverPagination!.totalPages)
+    : Math.max(1, Math.ceil(totalItems / effectivePageSize));
+  const safeCurrentPage = isServerPaged
+    ? Math.min(serverPagination!.page, totalPages)
+    : Math.min(currentPage, totalPages);
+  const startIndex = (safeCurrentPage - 1) * effectivePageSize;
+  const paginatedMovies = isServerPaged
+    ? filteredMovies
+    : filteredMovies.slice(startIndex, startIndex + effectivePageSize);
   const currentSlugClean = (categorySlug || slugify(categoryTitle)).toLowerCase();
 
   return (
@@ -256,7 +278,7 @@ export default function CategoryCatalog({
 
             <div className="flex items-center gap-2">
               <span className="text-gray-400 text-xs font-semibold bg-[#131520] border border-white/10 px-3 py-1.5 rounded-lg whitespace-nowrap">
-                {filteredMovies.length} phim sẵn sàng
+                {totalItems} phim sẵn sàng
               </span>
             </div>
           </div>
@@ -274,22 +296,44 @@ export default function CategoryCatalog({
               {totalPages > 1 && (
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-white/10">
                   <div className="text-xs text-gray-400">
-                    Hiển thị <strong className="text-white font-mono">{startIndex + 1}</strong> – <strong className="text-white font-mono">{Math.min(startIndex + pageSize, totalItems)}</strong> / <strong className="text-orange-400 font-mono">{totalItems}</strong> phim
+                    Hiển thị <strong className="text-white font-mono">{startIndex + 1}</strong> – <strong className="text-white font-mono">{Math.min(startIndex + effectivePageSize, totalItems)}</strong> / <strong className="text-orange-400 font-mono">{totalItems}</strong> phim
                   </div>
 
                   <div className="flex items-center gap-1.5 sm:gap-2">
-                    <button
-                      onClick={() => {
-                        const newPage = Math.max(1, safeCurrentPage - 1);
-                        setCurrentPage(newPage);
-                        window.scrollTo({ top: 250, behavior: "smooth" });
-                      }}
-                      disabled={safeCurrentPage === 1}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                      <span>Trước</span>
-                    </button>
+                    {isServerPaged ? (
+                      safeCurrentPage > 1 ? (
+                        <Link
+                          href={
+                            safeCurrentPage - 1 === 1
+                              ? `/${encodeURIComponent(currentSlugClean)}`
+                              : `/${encodeURIComponent(currentSlugClean)}?page=${safeCurrentPage - 1}`
+                          }
+                          prefetch={false}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 transition-all"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                          <span>Trước</span>
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 opacity-40 cursor-not-allowed">
+                          <ChevronLeft className="w-4 h-4" />
+                          <span>Trước</span>
+                        </span>
+                      )
+                    ) : (
+                      <button
+                        onClick={() => {
+                          const newPage = Math.max(1, safeCurrentPage - 1);
+                          setCurrentPage(newPage);
+                          window.scrollTo({ top: 250, behavior: "smooth" });
+                        }}
+                        disabled={safeCurrentPage === 1}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                        <span>Trước</span>
+                      </button>
+                    )}
 
                     <div className="flex items-center gap-1">
                       {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -325,11 +369,13 @@ export default function CategoryCatalog({
                               href={pageHref}
                               prefetch={false}
                               onClick={(e) => {
-                                e.preventDefault();
-                                setCurrentPage(item);
-                                if (typeof window !== "undefined") {
-                                  window.history.replaceState(null, "", pageHref);
-                                  window.scrollTo({ top: 250, behavior: "smooth" });
+                                if (!isServerPaged) {
+                                  e.preventDefault();
+                                  setCurrentPage(item);
+                                  if (typeof window !== "undefined") {
+                                    window.history.replaceState(null, "", pageHref);
+                                    window.scrollTo({ top: 250, behavior: "smooth" });
+                                  }
                                 }
                               }}
                               aria-current={isActive ? "page" : undefined}
@@ -345,18 +391,36 @@ export default function CategoryCatalog({
                         })}
                     </div>
 
-                    <button
-                      onClick={() => {
-                        const newPage = Math.min(totalPages, safeCurrentPage + 1);
-                        setCurrentPage(newPage);
-                        window.scrollTo({ top: 250, behavior: "smooth" });
-                      }}
-                      disabled={safeCurrentPage === totalPages}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
-                    >
-                      <span>Sau</span>
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
+                    {isServerPaged ? (
+                      safeCurrentPage < totalPages ? (
+                        <Link
+                          href={`/${encodeURIComponent(currentSlugClean)}?page=${safeCurrentPage + 1}`}
+                          prefetch={false}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 transition-all"
+                        >
+                          <span>Sau</span>
+                          <ChevronRight className="w-4 h-4" />
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 opacity-40 cursor-not-allowed">
+                          <span>Sau</span>
+                          <ChevronRight className="w-4 h-4" />
+                        </span>
+                      )
+                    ) : (
+                      <button
+                        onClick={() => {
+                          const newPage = Math.min(totalPages, safeCurrentPage + 1);
+                          setCurrentPage(newPage);
+                          window.scrollTo({ top: 250, behavior: "smooth" });
+                        }}
+                        disabled={safeCurrentPage === totalPages}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#131520] border border-white/10 text-gray-300 hover:text-white hover:border-orange-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                      >
+                        <span>Sau</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               )}

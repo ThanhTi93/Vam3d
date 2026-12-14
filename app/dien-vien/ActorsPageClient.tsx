@@ -2,8 +2,10 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Search, User } from "lucide-react";
 import { getBunnyImageUrl } from "@/lib/utils";
+import ServerPaginationBar from "@/components/ServerPaginationBar";
 
 interface Actor {
   id: number;
@@ -13,14 +15,35 @@ interface Actor {
 
 interface ActorsPageClientProps {
   actors: Actor[];
+  initialQuery?: string;
+  pagination?: {
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+  };
 }
 
-export default function ActorsPageClient({ actors }: ActorsPageClientProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+export default function ActorsPageClient({
+  actors,
+  initialQuery = "",
+  pagination,
+}: ActorsPageClientProps) {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
 
-  const filteredActors = actors.filter((a) =>
-    a.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    router.push(trimmed ? `/dien-vien?q=${encodeURIComponent(trimmed)}` : "/dien-vien");
+  };
+
+  const filteredActors =
+    searchQuery.trim() === initialQuery.trim()
+      ? actors
+      : actors.filter((a) =>
+          a.name.toLowerCase().includes(searchQuery.toLowerCase())
+        );
 
   return (
     <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-8">
@@ -36,16 +59,22 @@ export default function ActorsPageClient({ actors }: ActorsPageClientProps) {
         </div>
 
         {/* Search Box */}
-        <div className="relative w-full md:w-80">
+        <form onSubmit={handleSearchSubmit} className="relative w-full md:w-80">
           <input
             type="text"
-            placeholder="Tìm kiếm diễn viên..."
+            placeholder="Tìm kiếm diễn viên (Enter)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-[#131520] border border-white/5 rounded-full py-2 pl-4 pr-10 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-orange-500 transition-colors"
           />
-          <Search className="absolute right-3.5 top-2.5 w-4 h-4 text-gray-500" />
-        </div>
+          <button
+            type="submit"
+            aria-label="Tìm diễn viên"
+            className="absolute right-3.5 top-2.5 text-gray-500 hover:text-orange-400"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+        </form>
       </div>
 
       {/* Grid List */}
@@ -88,6 +117,18 @@ export default function ActorsPageClient({ actors }: ActorsPageClientProps) {
             Thử tìm kiếm với tên hoặc từ khoá khác.
           </p>
         </div>
+      )}
+
+      {pagination && (
+        <ServerPaginationBar
+          basePath="/dien-vien"
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          pageSize={pagination.pageSize}
+          itemLabel="diễn viên"
+          queryParams={{ q: initialQuery || undefined }}
+        />
       )}
     </main>
   );

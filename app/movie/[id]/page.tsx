@@ -60,17 +60,8 @@ export async function generateMetadata({ params, searchParams }: MoviePageProps)
     keywords: [
       movieData.name,
       `${movieData.name} vietsub`,
-      `${movieData.name} 4k`,
-      `${movieData.name} cosplay`,
-      `${movieData.name} thuyết minh`,
-      `${movieData.name} full hd`,
-      "cosplay 18+",
-      `cosplay ${movieData.name}`,
-      "hoat hinh 3d trung quoc",
-      "hentai 3d trung quoc",
-      "hh3d",
-      "vam3d",
-      "vam vietsub",
+      "hoạt hình 3D",
+      "Vam3D",
     ],
     alternates: {
       canonical: movieUrl,
@@ -268,11 +259,18 @@ export default async function MovieDetailPage({ params, searchParams }: MoviePag
       relatedEpisodes = [...relatedEpisodes, ...otherMovieEpisodes];
     }
 
-    const rawMovieRating = typeof movieData.rating === "number" && movieData.rating > 0
-      ? movieData.rating
-      : (parseFloat(movieData.rating) || 9.8);
-    const movieRating = Number(Math.min(10, Math.max(1, rawMovieRating)).toFixed(1));
-    const movieVotes = Math.max(1, Number(movieData.votes || movieData.likeCount) || 120);
+    const rawMovieRating =
+      typeof movieData.rating === "number" && movieData.rating > 0
+        ? movieData.rating
+        : Number.parseFloat(movieData.rating) || 0;
+    const movieRating =
+      rawMovieRating > 0
+        ? Number(Math.min(10, Math.max(1, rawMovieRating)).toFixed(1))
+        : 0;
+    const movieVotes = Math.max(
+      0,
+      Number(movieData.votes || movieData.likeCount) || 0,
+    );
 
     // Format to standard Client model shape
     const formattedMovie = {

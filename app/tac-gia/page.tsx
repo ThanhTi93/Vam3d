@@ -1,35 +1,40 @@
 import React from "react";
 import type { Metadata } from "next";
-import { getAllAuthors } from "@/lib/db/queries";
+import { getAuthorsPaginated } from "@/lib/db/queries";
 import AuthorsPageClient from "./AuthorsPageClient";
 import { getSiteUrl } from "@/lib/utils";
 
 export const revalidate = 3600;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const siteUrl = getSiteUrl();
+interface AuthorsPageProps {
+  searchParams?: Promise<{ page?: string; q?: string }>;
+}
 
-  const title = "Danh Sách Tác Giả & Tác Phẩm Hoạt Hình 3D Nổi Tiếng | Vam3D";
+export async function generateMetadata({
+  searchParams,
+}: AuthorsPageProps): Promise<Metadata> {
+  const siteUrl = getSiteUrl();
+  const sp = searchParams ? await searchParams : {};
+  const hasSearch = Boolean(sp?.q?.trim());
+  const currentPage = Math.max(1, Number.parseInt(sp?.page || "1", 10) || 1);
+
+  const baseTitle = "Danh Sách Tác Giả & Tác Phẩm Hoạt Hình 3D Nổi Tiếng | Vam3D";
+  const title = currentPage > 1 ? `${baseTitle} – Trang ${currentPage}` : baseTitle;
   const description =
     "Tổng hợp danh sách tác giả tiểu thuyết tiên hiệp, huyền huyễn và hoạt hình 3D nổi tiếng như Đường Gia Tam Thiếu, Thiên Tàm Thổ Đậu, Vong Ngữ tại Vam3D.";
 
-  const canonicalUrl = `${siteUrl}/tac-gia`;
+  const canonicalUrl =
+    currentPage > 1 ? `${siteUrl}/tac-gia?page=${currentPage}` : `${siteUrl}/tac-gia`;
 
   return {
     title,
     description,
-    keywords: [
-      "tac gia phim 3d",
-      "tac gia hoat hinh 3d",
-      "duong gia tam thieu",
-      "thien tam tho dau",
-      "vong ngu",
-      "tac gia tien hiep",
-      "tac pham hoat hinh 3d",
-      "vam3d",
-    ],
     alternates: {
       canonical: canonicalUrl,
+    },
+    robots: {
+      index: !hasSearch,
+      follow: true,
     },
     openGraph: {
       title,
@@ -54,23 +59,34 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function AuthorsPage() {
+export default async function AuthorsPage({ searchParams }: AuthorsPageProps) {
+  const sp = searchParams ? await searchParams : {};
+  const page = Math.max(1, Number.parseInt(sp?.page || "1", 10) || 1);
+  const q = (sp?.q || "").trim();
+
   let authors: any[] = [];
+  let pagination = { page: 1, pageSize: 18, totalItems: 0, totalPages: 1 };
   try {
-    authors = (await getAllAuthors()) || [];
+    const paged = await getAuthorsPaginated({ page, pageSize: 18, q });
+    authors = paged.items || [];
+    pagination = {
+      page: paged.page,
+      pageSize: paged.pageSize,
+      totalItems: paged.totalItems,
+      totalPages: paged.totalPages,
+    };
   } catch (err) {
     console.error("Error loading authors page:", err);
   }
 
   const siteUrl = getSiteUrl();
 
-  // ItemList Schema for SEO
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Danh Sách Tác Giả Phim Hoạt Hình 3D",
     description: "Tổng hợp các tác giả tiểu thuyết và phim hoạt hình 3D nổi tiếng tại Vam3D",
-    numberOfItems: authors.length,
+    numberOfItems: pagination.totalItems || authors.length,
     itemListElement: authors.map((author: any, idx: number) => ({
       "@type": "ListItem",
       position: idx + 1,
@@ -91,7 +107,11 @@ export default async function AuthorsPage() {
           __html: JSON.stringify(itemListJsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <AuthorsPageClient authors={authors} />
+      <AuthorsPageClient
+        authors={authors}
+        initialQuery={q}
+        pagination={pagination}
+      />
     </>
   );
 }

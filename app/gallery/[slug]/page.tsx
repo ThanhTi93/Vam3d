@@ -93,34 +93,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     keywords: [
       gallery.name,
-      ...charNames.flatMap((c) => [
-        c,
-        `anh sex ${c}`,
-        `anh hentai ${c}`,
-        `sex ${c}`,
-        `hentai ${c}`,
-        `${c} 3d`,
-      ]),
-      ...(gallery.movie?.name
-        ? [
-            gallery.movie.name,
-            `hentai ${gallery.movie.name}`,
-            `sex ${gallery.movie.name}`,
-            `anh sex ${gallery.movie.name}`,
-          ]
-        : []),
-      "anh sex vam 3d",
-      "anh 18+ 3d",
-      "anh sex 3d",
-      "hentai vam3d",
-      "vam 3d hentai",
-      "sex vam 3d",
-      "hentai 3d trung quoc",
-      "hhtq 3d",
-      "anh ai 18+",
-      "cosplay ai 3d",
-      "vam3d",
-    ],
+      ...charNames.slice(0, 3),
+      ...(gallery.movie?.name ? [gallery.movie.name] : []),
+      "Vam3D",
+    ].filter(Boolean) as string[],
     alternates: {
       canonical: galleryUrl,
     },

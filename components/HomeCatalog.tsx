@@ -16,21 +16,29 @@ import { useAuth } from "@/app/context/AuthContext";
 
 interface HomeCatalogProps {
   movies: Movie[];
+  initialSearchQuery?: string;
+  searchResults?: Movie[];
   galleries: any[];
+  latestGalleries?: any[];
+  topViewedGalleries?: any[];
   latestEpisodes?: any[];
   mostViewedEpisodes?: any[];
 }
 
 function HomeCatalogContent({ 
   movies, 
+  initialSearchQuery = "",
+  searchResults,
   galleries, 
+  latestGalleries,
+  topViewedGalleries,
   latestEpisodes = [], 
   mostViewedEpisodes = [] 
 }: HomeCatalogProps) {
   const router = useRouter();
   const { freeVipMode } = useAuth();
   const [selectedGenre, setSelectedGenre] = useState<string>("Tất cả");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>(initialSearchQuery);
   const [selectedGallery, setSelectedGallery] = useState<any | null>(null);
 
   const handleSelectGallery = (g: any) => {
@@ -38,6 +46,10 @@ function HomeCatalogContent({
       router.push(`/gallery/${g.slug || g.id}`);
     }
   };
+
+  useEffect(() => {
+    setSearchQuery(initialSearchQuery);
+  }, [initialSearchQuery]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -63,7 +75,15 @@ function HomeCatalogContent({
   };
 
   const getFilteredMoviesList = () => {
-    let list = movies;
+    if (
+      searchQuery.trim() &&
+      searchResults &&
+      searchQuery.trim() === initialSearchQuery.trim()
+    ) {
+      return searchResults;
+    }
+
+    let list = searchResults && searchResults.length > 0 ? searchResults : movies;
 
     if (selectedGenre !== "Tất cả") {
       list = list.filter((m) => m.genres && m.genres.includes(selectedGenre));
@@ -157,17 +177,27 @@ function HomeCatalogContent({
               )}
 
               {/* AI Galleries Section */}
-              {galleries.length > 0 && (
+              {(topViewedGalleries && topViewedGalleries.length > 0
+                ? topViewedGalleries
+                : galleries
+              ).length > 0 && (
                 <HomeGallerySection
                   title="Bộ Sưu Tập AI Xem Nhiều Nhất"
-                  galleries={[...galleries].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 6)}
+                  galleries={
+                    topViewedGalleries && topViewedGalleries.length > 0
+                      ? topViewedGalleries.slice(0, 6)
+                      : [...galleries].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 6)
+                  }
                   onViewAll={() => router.push("/gallery")}
                   onSelectGallery={handleSelectGallery}
                 />
               )}
 
               {/* Newest AI Galleries Section */}
-              {galleries.length > 0 && (
+              {(latestGalleries && latestGalleries.length > 0
+                ? latestGalleries
+                : galleries
+              ).length > 0 && (
                 <HomeGallerySection
                   title={
                     <span className="flex items-center gap-2">
@@ -177,7 +207,11 @@ function HomeCatalogContent({
                       </span>
                     </span>
                   }
-                  galleries={[...galleries].sort((a, b) => b.id - a.id).slice(0, 6)}
+                  galleries={
+                    latestGalleries && latestGalleries.length > 0
+                      ? latestGalleries.slice(0, 6)
+                      : [...galleries].sort((a, b) => b.id - a.id).slice(0, 6)
+                  }
                   onViewAll={() => router.push("/gallery")}
                   onSelectGallery={handleSelectGallery}
                 />
@@ -206,7 +240,7 @@ function HomeCatalogContent({
                     Sex AI
                   </Link>{" "}
                   và{" "}
-                  <Link href="/hh-trung-quoc" prefetch={false} className="text-orange-400 hover:text-orange-300 transition-colors">
+                  <Link href="/hoat-hinh-3d-trung-quoc" prefetch={false} className="text-orange-400 hover:text-orange-300 transition-colors">
                     Hoạt Hình Trung Quốc
                   </Link>{" "}
                   với tốc độ tải mượt mà trên cả điện thoại lẫn máy tính.

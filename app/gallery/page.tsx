@@ -5,45 +5,57 @@ import GalleryPageClient from "./GalleryPageClient";
 const galleryPageTitle = "Kho Ảnh 3D 18+, Ảnh Sex Vam 3D Hentai Cực Nét 4K | Vam3D";
 const galleryPageDescription = "Tổng hợp các bộ sưu tập ảnh 3D 18+, ảnh sex Vam 3D, cosplay AI Hentai 3D Trung Quốc sắc nét 4K không che độc quyền cập nhật mỗi ngày tại Vam3D.";
 
-export const metadata: Metadata = {
-  title: galleryPageTitle,
-  description: galleryPageDescription,
-  keywords: [
-    "anh sex vam 3d",
-    "anh 18+ 3d",
-    "anh sex 3d",
-    "vam 3d hentai",
-    "vam3d sex",
-    "hentai 3d trung quoc",
-    "hhtq 3d",
-    "anh ai 18+",
-    "cosplay ai 3d",
-    "vam3d",
-  ],
-  alternates: {
-    canonical: "/gallery",
-  },
-  openGraph: {
-    title: galleryPageTitle,
-    description: galleryPageDescription,
-    url: "/gallery",
-    type: "website",
-    locale: "vi_VN",
-    siteName: "Vam3D",
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: galleryPageTitle }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: galleryPageTitle,
-    description: galleryPageDescription,
-    images: ["/og-image.jpg"],
-  },
-};
-
 export const revalidate = 3600;
 
 interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
+export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
+  const resolved = (await searchParams) || {};
+  const hasFilters = Boolean(
+    (typeof resolved.character === "string" && resolved.character !== "all") ||
+      (typeof resolved.movie === "string" && resolved.movie !== "all") ||
+      (typeof resolved.plan === "string" && resolved.plan !== "all") ||
+      (typeof resolved.sortBy === "string" && resolved.sortBy !== "newest"),
+  );
+  const currentPage = Math.max(
+    1,
+    Number.parseInt(
+      typeof resolved.page === "string" ? resolved.page : "1",
+      10,
+    ) || 1,
+  );
+  const canonicalPath = currentPage > 1 ? `/gallery?page=${currentPage}` : "/gallery";
+  const pageTitle =
+    currentPage > 1 ? `${galleryPageTitle} – Trang ${currentPage}` : galleryPageTitle;
+
+  return {
+    title: pageTitle,
+    description: galleryPageDescription,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    robots: {
+      index: !hasFilters,
+      follow: true,
+    },
+    openGraph: {
+      title: pageTitle,
+      description: galleryPageDescription,
+      url: canonicalPath,
+      type: "website",
+      locale: "vi_VN",
+      siteName: "Vam3D",
+      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: pageTitle }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: pageTitle,
+      description: galleryPageDescription,
+      images: ["/og-image.jpg"],
+    },
+  };
 }
 
 export default async function GalleryPage({ searchParams }: PageProps) {
@@ -52,6 +64,13 @@ export default async function GalleryPage({ searchParams }: PageProps) {
   const movieParam = typeof resolvedSearchParams?.movie === "string" ? resolvedSearchParams.movie : undefined;
   const planParam = typeof resolvedSearchParams?.plan === "string" ? resolvedSearchParams.plan : undefined;
   const sortByParam = typeof resolvedSearchParams?.sortBy === "string" ? resolvedSearchParams.sortBy : undefined;
+  const pageParam = Math.max(
+    1,
+    Number.parseInt(
+      typeof resolvedSearchParams?.page === "string" ? resolvedSearchParams.page : "1",
+      10,
+    ) || 1,
+  );
 
   let initialData: any = { galleries: [], totalCount: 0 };
   let filterOptions: any = { movies: [], characters: [] };
@@ -59,7 +78,7 @@ export default async function GalleryPage({ searchParams }: PageProps) {
   try {
     const results = await Promise.all([
       getGalleriesPublicPaginated({ 
-        page: 1, 
+        page: pageParam, 
         limit: 12,
         characterId: characterParam || "all",
         movieId: movieParam || "all",

@@ -64,6 +64,237 @@ export const getHotMovies = cache(async () => {
   }
 });
 
+// ─── Get All Movies Paginated (Real SQL LIMIT/OFFSET for /phim-hot) ─────────
+export const getMoviesPaginated = cache(
+  async (params: { page?: number; pageSize?: number } = {}) => {
+    const pageSize = Math.min(48, Math.max(1, params.pageSize ?? 16));
+    const requestedPage = Math.max(1, params.page ?? 1);
+
+    try {
+      if (!db) {
+        return { items: [] as any[], totalItems: 0, totalPages: 1, page: 1, pageSize };
+      }
+
+      const [countRow] = await db
+        .select({ total: count(schema.movies.id) })
+        .from(schema.movies)
+        .where(eq(schema.movies.status, 1));
+
+      const totalItems = Number(countRow?.total ?? 0);
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      const safePage = Math.min(requestedPage, totalPages);
+      const offset = (safePage - 1) * pageSize;
+
+      const items =
+        totalItems > 0
+          ? await db.query.movies.findMany({
+              where: (movies, { eq }) => eq(movies.status, 1),
+              orderBy: (movies, { desc }) => [
+                sql`CASE WHEN ${movies.displayOrder} > 0 THEN ${movies.displayOrder} ELSE 999999 END ASC`,
+                desc(movies.id),
+              ],
+              limit: pageSize,
+              offset,
+              columns: {
+                id: true,
+                slug: true,
+                name: true,
+                imgUrl: true,
+                displayOrder: true,
+              },
+              with: {
+                movieCategories: {
+                  with: {
+                    category: { columns: { id: true, name: true, slug: true } },
+                  },
+                },
+              },
+            })
+          : [];
+
+      return { items, totalItems, totalPages, page: safePage, pageSize };
+    } catch (err) {
+      console.error("Error in getMoviesPaginated:", err);
+      return { items: [] as any[], totalItems: 0, totalPages: 1, page: 1, pageSize };
+    }
+  },
+);
+
+// ─── Search Movies Lean (SQL ILIKE for Header /?q= search) ──────────────────
+export const searchMoviesLean = cache(async (query: string, limit = 24) => {
+  const trimmed = query.trim();
+  if (!trimmed || !db) return [];
+
+  try {
+    const pattern = `%${trimmed}%`;
+    const slugPattern = `%${slugify(trimmed)}%`;
+    return await db.query.movies.findMany({
+      where: (movies, { and, eq, or, ilike }) =>
+        and(
+          eq(movies.status, 1),
+          or(ilike(movies.name, pattern), ilike(movies.slug, slugPattern)),
+        ),
+      orderBy: (movies, { desc }) => [desc(movies.id)],
+      limit,
+      columns: {
+        id: true,
+        slug: true,
+        name: true,
+        imgUrl: true,
+        displayOrder: true,
+      },
+    });
+  } catch (err) {
+    console.error("Error in searchMoviesLean:", err);
+    return [];
+  }
+});
+
+// ─── Get Top Viewed Movies (Lean — exact limit for RankingsSidebar) ─────────
+export const getTopViewedMovies = cache(async (limit = 5) => {
+  try {
+    if (!db) return [];
+
+    return await db.query.movies.findMany({
+      where: (movies, { eq }) => eq(movies.status, 1),
+      orderBy: (movies, { desc }) => [
+        sql`CASE WHEN ${movies.displayOrder} > 0 THEN ${movies.displayOrder} ELSE 999999 END ASC`,
+        desc(movies.id),
+      ],
+      limit,
+      columns: {
+        id: true,
+        slug: true,
+        name: true,
+        imgUrl: true,
+        displayOrder: true,
+      },
+    });
+  } catch (err) {
+    console.error("Error in getTopViewedMovies:", err);
+    return [];
+  }
+});
+
+// ─── Get Movies by Category Paginated (Real SQL LIMIT/OFFSET) ───────────────
+export const getMoviesByCategoryPaginated = cache(
+  async (params: {
+    categoryIdentifier: string;
+    page?: number;
+    pageSize?: number;
+  }) => {
+    const pageSize = Math.min(48, Math.max(1, params.pageSize ?? 16));
+    const requestedPage = Math.max(1, params.page ?? 1);
+
+    try {
+      if (!db) {
+        return {
+          items: [] as any[],
+          totalItems: 0,
+          totalPages: 1,
+          page: 1,
+          pageSize,
+        };
+      }
+
+      const decoded = decodeURIComponent(params.categoryIdentifier).trim();
+      const inputSlug = slugify(decoded);
+
+      const cat = await db.query.categories.findFirst({
+        where: (c, { eq, or, ilike }) =>
+          or(eq(c.slug, inputSlug), ilike(c.name, decoded), eq(c.slug, decoded)),
+        columns: { id: true },
+      });
+
+      if (!cat) {
+        return {
+          items: [] as any[],
+          totalItems: 0,
+          totalPages: 1,
+          page: 1,
+          pageSize,
+        };
+      }
+
+      const movieCategoryLinks = await db
+        .select({ idMovie: schema.movieCategory.idMovie })
+        .from(schema.movieCategory)
+        .where(eq(schema.movieCategory.idCategory, cat.id));
+
+      const movieIds = movieCategoryLinks
+        .map((mc) => mc.idMovie)
+        .filter((id): id is number => typeof id === "number");
+
+      if (movieIds.length === 0) {
+        return {
+          items: [] as any[],
+          totalItems: 0,
+          totalPages: 1,
+          page: 1,
+          pageSize,
+        };
+      }
+
+      const [countRow] = await db
+        .select({ total: count(schema.movies.id) })
+        .from(schema.movies)
+        .where(
+          and(
+            eq(schema.movies.status, 1),
+            inArray(schema.movies.id, movieIds),
+          ),
+        );
+
+      const totalItems = Number(countRow?.total ?? 0);
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      const safePage = Math.min(requestedPage, totalPages);
+      const offset = (safePage - 1) * pageSize;
+
+      const items =
+        totalItems > 0
+          ? await db.query.movies.findMany({
+              where: (movies, { and, eq, inArray }) =>
+                and(eq(movies.status, 1), inArray(movies.id, movieIds)),
+              orderBy: (movies, { desc }) => [desc(movies.id)],
+              limit: pageSize,
+              offset,
+              columns: {
+                id: true,
+                slug: true,
+                name: true,
+                imgUrl: true,
+                displayOrder: true,
+              },
+              with: {
+                movieCategories: {
+                  with: {
+                    category: { columns: { id: true, name: true, slug: true } },
+                  },
+                },
+              },
+            })
+          : [];
+
+      return {
+        items,
+        totalItems,
+        totalPages,
+        page: safePage,
+        pageSize,
+      };
+    } catch (err) {
+      console.error("Error in getMoviesByCategoryPaginated:", err);
+      return {
+        items: [] as any[],
+        totalItems: 0,
+        totalPages: 1,
+        page: 1,
+        pageSize,
+      };
+    }
+  },
+);
+
 // ─── Get Movies by Category slug or name ────────────────────────────────────
 export const getMoviesByCategory = cache(async (categoryIdentifier: string) => {
   try {
@@ -486,6 +717,58 @@ export const getLatestGalleries = cache(async (limit = 24) => {
   }
 });
 
+// ─── Get Top Viewed AI Galleries (Exact limit for Homepage) ─────────────────
+export const getTopViewedGalleries = cache(async (limit = 6) => {
+  try {
+    if (!db) return [];
+
+    const items = await db.query.aiGalleries.findMany({
+      where: (g, { eq }) => eq(g.status, 1),
+      orderBy: (g, { desc }) => [desc(g.views), desc(g.id)],
+      limit,
+      with: {
+        movie: { columns: { id: true, name: true, slug: true } },
+        plan: { columns: { id: true, name: true, level: true } },
+        galleryCharacters: {
+          with: { character: { columns: { id: true, name: true } } },
+        },
+        images: {
+          limit: 1,
+          columns: { id: true, imgUrl: true },
+        },
+      },
+    });
+
+    const galleryIds = (items || []).map((g: any) => g.id);
+    const countMap = new Map<number, number>();
+    if (galleryIds.length > 0) {
+      const counts = await db
+        .select({
+          idGallery: schema.aiImages.idGallery,
+          count: count(schema.aiImages.id),
+        })
+        .from(schema.aiImages)
+        .where(inArray(schema.aiImages.idGallery, galleryIds))
+        .groupBy(schema.aiImages.idGallery);
+
+      counts.forEach((c: any) => {
+        if (c.idGallery !== null) {
+          countMap.set(c.idGallery, Number(c.count));
+        }
+      });
+    }
+
+    return (items || []).map((g: any) => ({
+      ...g,
+      imageCount: countMap.get(g.id) || 0,
+      slug: g.slug || slugify(g.name) || g.id.toString(),
+    }));
+  } catch (err) {
+    console.error("Error in getTopViewedGalleries:", err);
+    return [];
+  }
+});
+
 // ─── Get AI Galleries Paginated (Public Client View) ─────────────────────────
 export async function getGalleriesPublicPaginated(params: {
   page?: number;
@@ -806,6 +1089,182 @@ export const getGalleryFilterOptions = cache(async () => {
 });
 
 // ─── Get All Characters ───────────────────────────────────────────────────────
+// ─── Get Characters Paginated (SQL LIMIT/OFFSET + optional search) ──────────
+export const getCharactersPaginated = cache(
+  async (params: { page?: number; pageSize?: number; q?: string } = {}) => {
+    const pageSize = Math.min(48, Math.max(1, params.pageSize ?? 24));
+    const requestedPage = Math.max(1, params.page ?? 1);
+    const search = (params.q || "").trim();
+
+    try {
+      if (!db) {
+        return { items: [] as any[], totalItems: 0, totalPages: 1, page: 1, pageSize };
+      }
+
+      const conditions = [eq(schema.characters.status, 1)];
+      if (search) {
+        const pattern = `%${search}%`;
+        conditions.push(
+          or(
+            ilike(schema.characters.name, pattern),
+            ilike(schema.characters.nameEn, pattern),
+            ilike(schema.characters.nameZh, pattern),
+          )!,
+        );
+      }
+
+      const whereClause = and(...conditions);
+
+      const [countRow] = await db
+        .select({ total: count(schema.characters.id) })
+        .from(schema.characters)
+        .where(whereClause);
+
+      const totalItems = Number(countRow?.total ?? 0);
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      const safePage = Math.min(requestedPage, totalPages);
+      const offset = (safePage - 1) * pageSize;
+
+      const items =
+        totalItems > 0
+          ? await db.query.characters.findMany({
+              where: whereClause,
+              columns: {
+                id: true,
+                name: true,
+                slug: true,
+                nameEn: true,
+                nameZh: true,
+                imgUrl: true,
+              },
+              with: {
+                movie: {
+                  columns: { id: true, name: true },
+                },
+              },
+              orderBy: [desc(schema.characters.id)],
+              limit: pageSize,
+              offset,
+            })
+          : [];
+
+      return { items, totalItems, totalPages, page: safePage, pageSize };
+    } catch (err) {
+      console.error("Error in getCharactersPaginated:", err);
+      return { items: [] as any[], totalItems: 0, totalPages: 1, page: 1, pageSize };
+    }
+  },
+);
+
+// ─── Get Actors Paginated (SQL LIMIT/OFFSET + optional search) ──────────────
+export const getActorsPaginated = cache(
+  async (params: { page?: number; pageSize?: number; q?: string } = {}) => {
+    const pageSize = Math.min(48, Math.max(1, params.pageSize ?? 24));
+    const requestedPage = Math.max(1, params.page ?? 1);
+    const search = (params.q || "").trim();
+
+    try {
+      if (!db) {
+        return { items: [] as any[], totalItems: 0, totalPages: 1, page: 1, pageSize };
+      }
+
+      const conditions = [eq(schema.actors.status, 1)];
+      if (search) {
+        conditions.push(ilike(schema.actors.name, `%${search}%`));
+      }
+      const whereClause = and(...conditions);
+
+      const [countRow] = await db
+        .select({ total: count(schema.actors.id) })
+        .from(schema.actors)
+        .where(whereClause);
+
+      const totalItems = Number(countRow?.total ?? 0);
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      const safePage = Math.min(requestedPage, totalPages);
+      const offset = (safePage - 1) * pageSize;
+
+      const items =
+        totalItems > 0
+          ? await db
+              .select({
+                id: schema.actors.id,
+                name: schema.actors.name,
+                imgUrl: schema.actors.imgUrl,
+              })
+              .from(schema.actors)
+              .where(whereClause)
+              .orderBy(desc(schema.actors.id))
+              .limit(pageSize)
+              .offset(offset)
+          : [];
+
+      return { items, totalItems, totalPages, page: safePage, pageSize };
+    } catch (err) {
+      console.error("Error in getActorsPaginated:", err);
+      return { items: [] as any[], totalItems: 0, totalPages: 1, page: 1, pageSize };
+    }
+  },
+);
+
+// ─── Get Authors Paginated (SQL LIMIT/OFFSET, lean movies without episodes) ─
+export const getAuthorsPaginated = cache(
+  async (params: { page?: number; pageSize?: number; q?: string } = {}) => {
+    const pageSize = Math.min(36, Math.max(1, params.pageSize ?? 18));
+    const requestedPage = Math.max(1, params.page ?? 1);
+    const search = (params.q || "").trim();
+
+    try {
+      if (!db) {
+        return { items: [] as any[], totalItems: 0, totalPages: 1, page: 1, pageSize };
+      }
+
+      const conditions = [eq(schema.authors.status, 1)];
+      if (search) {
+        conditions.push(ilike(schema.authors.name, `%${search}%`));
+      }
+      const whereClause = and(...conditions);
+
+      const [countRow] = await db
+        .select({ total: count(schema.authors.id) })
+        .from(schema.authors)
+        .where(whereClause);
+
+      const totalItems = Number(countRow?.total ?? 0);
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      const safePage = Math.min(requestedPage, totalPages);
+      const offset = (safePage - 1) * pageSize;
+
+      const items =
+        totalItems > 0
+          ? await db.query.authors.findMany({
+              where: whereClause,
+              orderBy: (a, { asc }) => [asc(a.name)],
+              limit: pageSize,
+              offset,
+              columns: {
+                id: true,
+                name: true,
+                slug: true,
+                description: true,
+              },
+              with: {
+                movies: {
+                  where: eq(schema.movies.status, 1),
+                  columns: { id: true, name: true, slug: true, imgUrl: true },
+                },
+              },
+            })
+          : [];
+
+      return { items, totalItems, totalPages, page: safePage, pageSize };
+    } catch (err) {
+      console.error("Error in getAuthorsPaginated:", err);
+      return { items: [] as any[], totalItems: 0, totalPages: 1, page: 1, pageSize };
+    }
+  },
+);
+
 export const getAllCharacters = cache(async () => {
   try {
     if (!db) return [];

@@ -1,159 +1,166 @@
 import type { Metadata } from "next";
-import { getAllMovies, getMostViewedEpisodes, getLatestEpisodes, getLatestGalleries } from "@/lib/db/queries";
+import {
+  getHotMovies,
+  getTopViewedMovies,
+  searchMoviesLean,
+  getMostViewedEpisodes,
+  getLatestEpisodes,
+  getLatestGalleries,
+  getTopViewedGalleries,
+} from "@/lib/db/queries";
 import HomeCatalog from "@/components/HomeCatalog";
 import { getSiteUrl, buildAggregateRating, getBunnyImageUrl } from "@/lib/utils";
 
 const homeTitle = "Vam3D – Xem Phim Hoạt Hình 3D & Anime Vietsub Thuyết Minh HD";
 const homeDescription = "Website xem phim hoạt hình 3D, anime vietsub, thuyết minh Full HD miễn phí hàng đầu cùng kho bộ sưu tập ảnh AI 4K độc quyền cập nhật mỗi ngày tại Vam3D.";
 
-export const metadata: Metadata = {
-  title: homeTitle,
-  description: homeDescription,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: homeTitle,
+interface HomePageProps {
+  searchParams?: Promise<{ q?: string; genre?: string }>;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: HomePageProps): Promise<Metadata> {
+  const sp = searchParams ? await searchParams : {};
+  const hasFilterQuery = Boolean(sp?.q?.trim() || sp?.genre?.trim());
+
+  return {
+    title: hasFilterQuery
+      ? `Tìm kiếm: ${sp?.q?.trim() || sp?.genre?.trim()} | Vam3D`
+      : homeTitle,
     description: homeDescription,
-    url: "/",
-    type: "website",
-    locale: "vi_VN",
-    siteName: "Vam3D",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: homeTitle,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: homeTitle,
-    description: homeDescription,
-    images: ["/og-image.jpg"],
-  },
-};
+    alternates: {
+      canonical: "/",
+    },
+    robots: {
+      index: !hasFilterQuery,
+      follow: true,
+    },
+    openGraph: {
+      title: homeTitle,
+      description: homeDescription,
+      url: "/",
+      type: "website",
+      locale: "vi_VN",
+      siteName: "Vam3D",
+      images: [
+        {
+          url: "/og-image.jpg",
+          width: 1200,
+          height: 630,
+          alt: homeTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: homeTitle,
+      description: homeDescription,
+      images: ["/og-image.jpg"],
+    },
+  };
+}
 
 export const revalidate = 3600;
 
-export default async function Home() {
-  let allMovies: any[] = [];
-  let galleries: any[] = [];
+export default async function Home({ searchParams }: HomePageProps) {
+  const sp = searchParams ? await searchParams : {};
+  const searchQuery = (sp?.q || "").trim();
+
+  let hotMoviesRaw: any[] = [];
+  let topViewedMoviesRaw: any[] = [];
+  let searchResultsRaw: any[] = [];
+  let latestGalleries: any[] = [];
+  let topViewedGalleries: any[] = [];
   let latestEpisodes: any[] = [];
   let mostViewedEpisodes: any[] = [];
 
   try {
     const results = await Promise.all([
-      getAllMovies(60).catch(() => []),
-      getLatestGalleries(12).catch(() => []),
+      getHotMovies().catch(() => []),
+      getTopViewedMovies(5).catch(() => []),
+      searchQuery ? searchMoviesLean(searchQuery, 24).catch(() => []) : Promise.resolve([]),
+      getLatestGalleries(6).catch(() => []),
+      getTopViewedGalleries(6).catch(() => []),
       getLatestEpisodes(4).catch(() => []),
       getMostViewedEpisodes(4).catch(() => []),
     ]);
-    allMovies = results[0] || [];
-    galleries = results[1] || [];
-    latestEpisodes = results[2] || [];
-    mostViewedEpisodes = results[3] || [];
+    hotMoviesRaw = results[0] || [];
+    topViewedMoviesRaw = results[1] || [];
+    searchResultsRaw = results[2] || [];
+    latestGalleries = results[3] || [];
+    topViewedGalleries = results[4] || [];
+    latestEpisodes = results[5] || [];
+    mostViewedEpisodes = results[6] || [];
   } catch (err) {
     console.error("Error loading home page data:", err);
   }
 
-  // If direct queries returned empty, fallback to deriving from allMovies
-  if (latestEpisodes.length === 0 || mostViewedEpisodes.length === 0) {
-    const allEps = allMovies.flatMap((m: any) =>
-      (m.episodes || []).map((ep: any) => ({
-        ...ep,
-        idMovie: m.id,
-        movie: {
-          id: m.id,
-          name: m.name,
-          imgUrl: m.imgUrl,
-          mobileImgUrl: m.mobileImgUrl,
-          bannerUrl: m.banner,
-          episodes: m.episodes,
-        },
-      }))
-    );
-    if (latestEpisodes.length === 0) latestEpisodes = allEps.slice(0, 4);
-    if (mostViewedEpisodes.length === 0) mostViewedEpisodes = [...allEps].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 4);
-  }
+  const hotMovies = (hotMoviesRaw || []).slice(0, 6);
 
-  const hotMoviesList = (allMovies || []).filter((m: any) => m?.isHot);
-  const hotMovies = hotMoviesList.length > 0 ? hotMoviesList.slice(0, 6) : (allMovies || []).slice(0, 6);
-
-  // Format to standard Client Movie model shape
   const formattedHotMovies = (hotMovies || []).map((m: any) => ({
     id: m?.id?.toString() || "",
     slug: m?.slug || "",
     title: m?.name || "",
     originalTitle: m?.originalTitle || "",
     thumbnail: m?.imgUrl || "",
-    mobileThumbnail: m?.mobileImgUrl || "",
-    banner: m?.banner || m?.imgUrl || "",
-    category: (m?.movieCategories?.[0]?.category?.name === "phim-bo" ? "phim-bo" : 
-              m?.movieCategories?.[0]?.category?.name === "hoat-hinh" ? "hoat-hinh" :
-              m?.movieCategories?.[0]?.category?.name === "chieu-rap" ? "chieu-rap" : "phim-le") as any,
-    genres: m?.movieCategories?.map((mc: any) => mc?.category?.name).filter(Boolean) || [],
-    rating: typeof m?.rating === "string" ? parseFloat(m?.rating) : m?.rating || 0.0,
+    rating: typeof m?.rating === "string" ? parseFloat(m.rating) : m?.rating || 0.0,
     votes: m?.likeCount || 0,
-    year: m?.year || 2026,
-    duration: m?.duration ? `${m.duration} phút` : "—",
-    quality: m?.quality || "HD",
-    sub: m?.sub || "Vietsub",
-    director: m?.author?.name || "—",
-    cast: m?.movieActors?.map((ma: any) => ma?.actor?.name) || [],
     description: m?.description || "",
-    videoUrl: m?.episodes?.[0]?.url || "",
-    views: m?.viewCount || 0,
-    isHot: m?.isHot || false,
-    displayOrder: m?.displayOrder ?? 0,
-    episodes: m?.episodes?.map((ep: any) => ({
-      name: ep?.name || `Tập ${ep?.id}`,
-      url: ep?.url || "",
-      banner: ep?.banner || "",
-      mobileBanner: ep?.mobileBanner || "",
-      bunnyVideoId: ep?.bunnyVideoId,
-      bunnyStatus: ep?.bunnyStatus,
-      duration: ep?.duration || 0,
-    })) || [],
   }));
 
-  const formattedAllMovies = (allMovies || []).map((m: any) => ({
+  const formatSlimCardMovie = (m: any) => ({
     id: m?.id?.toString() || "",
     slug: m?.slug || "",
     title: m?.name || "",
-    originalTitle: m?.originalTitle || "",
+    originalTitle: "",
     thumbnail: m?.imgUrl || "",
-    mobileThumbnail: m?.mobileImgUrl || "",
-    banner: m?.banner || m?.imgUrl || "",
-    category: (m?.movieCategories?.[0]?.category?.name === "phim-bo" ? "phim-bo" : 
-              m?.movieCategories?.[0]?.category?.name === "hoat-hinh" ? "hoat-hinh" :
-              m?.movieCategories?.[0]?.category?.name === "chieu-rap" ? "chieu-rap" : "phim-le") as any,
-    genres: m?.movieCategories?.map((mc: any) => mc?.category?.name).filter(Boolean) || [],
-    rating: typeof m?.rating === "string" ? parseFloat(m?.rating) : m?.rating || 0.0,
-    votes: m?.likeCount || 0,
-    year: m?.year || 2026,
-    duration: m?.duration ? `${m.duration} phút` : "—",
-    quality: m?.quality || "HD",
-    sub: m?.sub || "Vietsub",
-    director: m?.author?.name || "—",
-    cast: m?.movieActors?.map((ma: any) => ma?.actor?.name) || [],
-    description: m?.description || "",
-    videoUrl: m?.episodes?.[0]?.url || "",
-    views: m?.viewCount || 0,
-    isHot: m?.isHot || false,
+    mobileThumbnail: "",
+    banner: m?.imgUrl || "",
+    category: "phim-le" as any,
+    genres: [],
+    rating: 0.0,
+    votes: 0,
+    year: 2026,
+    duration: "—",
+    quality: "HD",
+    sub: "Vietsub",
+    director: "—",
+    cast: [],
+    description: "",
+    videoUrl: "",
+    views: 0,
+    isHot: false,
     displayOrder: m?.displayOrder ?? 0,
-    episodes: m?.episodes?.map((ep: any) => ({
-      name: ep?.name || `Tập ${ep?.id}`,
-      url: ep?.url || "",
-      banner: ep?.banner || "",
-      mobileBanner: ep?.mobileBanner || "",
-      bunnyVideoId: ep?.bunnyVideoId,
-      bunnyStatus: ep?.bunnyStatus,
-      duration: ep?.duration || 0,
-    })) || [],
-  }));
+    episodes: [],
+  });
+
+  const formattedTopMovies = (topViewedMoviesRaw || []).map(formatSlimCardMovie);
+  const formattedSearchResults = (searchResultsRaw || []).map(formatSlimCardMovie);
+
+  const trimEpisodeForCard = (ep: any) => ({
+    id: ep?.id,
+    name: ep?.name || `Tập ${ep?.id}`,
+    slug: ep?.slug || "",
+    views: ep?.views || 0,
+    duration: ep?.duration || 0,
+    banner: ep?.banner || "",
+    mobileBanner: ep?.mobileBanner || "",
+    idMovie: ep?.idMovie ?? ep?.movie?.id,
+    movie: ep?.movie
+      ? {
+          id: ep.movie.id,
+          name: ep.movie.name,
+          slug: ep.movie.slug || "",
+          imgUrl: ep.movie.imgUrl || "",
+          mobileImgUrl: ep.movie.mobileImgUrl || "",
+          bannerUrl: ep.movie.bannerUrl || ep.movie.banner || "",
+        }
+      : undefined,
+  });
+
+  const slimMostViewedEpisodes = (mostViewedEpisodes || []).map(trimEpisodeForCard);
+  const slimLatestEpisodes = (latestEpisodes || []).map(trimEpisodeForCard);
 
   const siteUrl = getSiteUrl();
 
@@ -190,11 +197,15 @@ export default async function Home() {
         }}
       />
       <div className="flex-1 flex flex-col">
-        <HomeCatalog 
-          movies={formattedAllMovies} 
-          galleries={galleries || []} 
-          mostViewedEpisodes={mostViewedEpisodes || []} 
-          latestEpisodes={latestEpisodes || []} 
+        <HomeCatalog
+          movies={formattedTopMovies}
+          initialSearchQuery={searchQuery}
+          searchResults={searchQuery ? formattedSearchResults : undefined}
+          galleries={latestGalleries}
+          latestGalleries={latestGalleries}
+          topViewedGalleries={topViewedGalleries}
+          mostViewedEpisodes={slimMostViewedEpisodes}
+          latestEpisodes={slimLatestEpisodes}
         />
       </div>
     </>

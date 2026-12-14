@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAllMovies } from "@/lib/db/queries";
+import { getMoviesPaginated, getTopViewedMovies } from "@/lib/db/queries";
 import CategoryCatalog from "@/components/CategoryCatalog";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { getSiteUrl, getBunnyImageUrl } from "@/lib/utils";
@@ -7,115 +7,122 @@ import { getSiteUrl, getBunnyImageUrl } from "@/lib/utils";
 const phimHotTitle = "Phim Hot Đề Cử Mới Nhất 2026 – Phim 3D Vietsub HD | Vam3D";
 const phimHotDescription = "Tuyển tập phim hot, phim hoạt hình 3D, phim bộ và phim lẻ hay được cộng đồng đề cử xem nhiều nhất chất lượng Full HD / 4K Vietsub cập nhật liên tục tại Vam3D.";
 
-export const metadata: Metadata = {
-  title: phimHotTitle,
-  description: phimHotDescription,
-  alternates: {
-    canonical: "/phim-hot",
-  },
-  openGraph: {
-    title: phimHotTitle,
+interface PhimHotPageProps {
+  searchParams?: Promise<{ page?: string; q?: string; genre?: string }>;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: PhimHotPageProps): Promise<Metadata> {
+  const sp = searchParams ? await searchParams : {};
+  const hasFilterQuery = Boolean(sp?.q?.trim() || sp?.genre?.trim());
+  const currentPage = Math.max(1, Number.parseInt(sp?.page || "1", 10) || 1);
+  const canonicalPath = currentPage > 1 ? `/phim-hot?page=${currentPage}` : "/phim-hot";
+  const pageTitle = currentPage > 1 ? `${phimHotTitle} – Trang ${currentPage}` : phimHotTitle;
+
+  return {
+    title: pageTitle,
     description: phimHotDescription,
-    url: "/phim-hot",
-    type: "website",
-    locale: "vi_VN",
-    siteName: "Vam3D",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: phimHotTitle,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: phimHotTitle,
-    description: phimHotDescription,
-    images: ["/og-image.jpg"],
-  },
-};
+    alternates: {
+      canonical: canonicalPath,
+    },
+    robots: {
+      index: !hasFilterQuery,
+      follow: true,
+    },
+    openGraph: {
+      title: pageTitle,
+      description: phimHotDescription,
+      url: canonicalPath,
+      type: "website",
+      locale: "vi_VN",
+      siteName: "Vam3D",
+      images: [
+        {
+          url: "/og-image.jpg",
+          width: 1200,
+          height: 630,
+          alt: phimHotTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: phimHotTitle,
+      description: phimHotDescription,
+      images: ["/og-image.jpg"],
+    },
+  };
+}
 
 export const revalidate = 3600;
 
-export default async function PhimHotPage() {
-  let allMovies: any[] = [];
+export default async function PhimHotPage({ searchParams }: PhimHotPageProps) {
+  const sp = searchParams ? await searchParams : {};
+  const requestedPage = Math.max(1, Number.parseInt(sp?.page || "1", 10) || 1);
+  const pageSize = 16;
+
+  let moviesRaw: any[] = [];
+  let topMoviesRaw: any[] = [];
+  let paginationMeta = {
+    page: requestedPage,
+    pageSize,
+    totalItems: 0,
+    totalPages: 1,
+  };
+
   try {
-    allMovies = (await getAllMovies(60)) || [];
+    const [paged, topMovies] = await Promise.all([
+      getMoviesPaginated({ page: requestedPage, pageSize }),
+      getTopViewedMovies(5).catch(() => []),
+    ]);
+    moviesRaw = paged.items || [];
+    topMoviesRaw = topMovies || [];
+    paginationMeta = {
+      page: paged.page,
+      pageSize: paged.pageSize,
+      totalItems: paged.totalItems,
+      totalPages: paged.totalPages,
+    };
   } catch (err) {
     console.error("Error loading hot movies page:", err);
   }
-  
-  // Filter for hot movies
-  const hotMovies = (allMovies || []).filter((m: any) => m?.isHot);
 
-  // Format to expected Movie model shape
-  const formattedMovies = (hotMovies.length > 0 ? hotMovies : allMovies).map((m: any) => ({
+  const formatSlimMovie = (m: any) => ({
     id: m?.id?.toString() || "",
     slug: m?.slug || "",
     title: m?.name || "",
-    originalTitle: m?.originalTitle || "",
+    originalTitle: "",
     thumbnail: m?.imgUrl || "",
-    mobileThumbnail: m?.mobileImgUrl || "",
-    banner: m?.banner || m?.imgUrl || "",
-    category: (m?.movieCategories?.[0]?.category?.name === "phim-bo" ? "phim-bo" : 
-              m?.movieCategories?.[0]?.category?.name === "hoat-hinh" ? "hoat-hinh" :
-              m?.movieCategories?.[0]?.category?.name === "chieu-rap" ? "chieu-rap" : "phim-le") as any,
-    genres: m?.movieCategories?.map((mc: any) => mc?.category?.name).filter(Boolean) || [],
-    rating: typeof m?.rating === "string" ? parseFloat(m?.rating) : m?.rating || 0.0,
-    votes: m?.likeCount || 0,
-    year: m?.year || 2026,
-    duration: m?.duration ? `${m.duration} phút` : "—",
-    quality: m?.quality || "HD",
-    sub: m?.sub || "Vietsub",
-    director: m?.author?.name || "—",
-    cast: m?.movieActors?.map((ma: any) => ma?.actor?.name) || [],
-    description: m?.description || "",
-    videoUrl: m?.episodes?.[0]?.url || "",
-    views: m?.viewCount || 0,
-    isHot: m?.isHot || false,
-    episodes: m?.episodes?.map((ep: any) => ({
-      name: ep?.name || `Tập ${ep?.id}`,
-      url: ep?.url || "",
-      bunnyVideoId: ep?.bunnyVideoId,
-      bunnyStatus: ep?.bunnyStatus,
-      duration: ep?.duration || 0,
-    })) || [],
-  }));
+    mobileThumbnail: "",
+    banner: m?.imgUrl || "",
+    category: (m?.movieCategories?.[0]?.category?.name === "phim-bo"
+      ? "phim-bo"
+      : m?.movieCategories?.[0]?.category?.name === "hoat-hinh"
+        ? "hoat-hinh"
+        : m?.movieCategories?.[0]?.category?.name === "chieu-rap"
+          ? "chieu-rap"
+          : "phim-le") as any,
+    genres:
+      m?.movieCategories?.map((mc: any) => mc?.category?.name).filter(Boolean) ||
+      [],
+    rating: 0.0,
+    votes: 0,
+    year: 2026,
+    duration: "—",
+    quality: "HD",
+    sub: "Vietsub",
+    director: "—",
+    cast: [],
+    description: "",
+    videoUrl: "",
+    views: 0,
+    isHot: true,
+    episodes: [],
+  });
 
-  const formattedAllMovies = (allMovies || []).map((m: any) => ({
-    id: m?.id?.toString() || "",
-    slug: m?.slug || "",
-    title: m?.name || "",
-    originalTitle: m?.originalTitle || "",
-    thumbnail: m?.imgUrl || "",
-    mobileThumbnail: m?.mobileImgUrl || "",
-    banner: m?.banner || m?.imgUrl || "",
-    category: (m?.movieCategories?.[0]?.category?.name === "phim-bo" ? "phim-bo" : 
-              m?.movieCategories?.[0]?.category?.name === "hoat-hinh" ? "hoat-hinh" :
-              m?.movieCategories?.[0]?.category?.name === "chieu-rap" ? "chieu-rap" : "phim-le") as any,
-    genres: m?.movieCategories?.map((mc: any) => mc?.category?.name).filter(Boolean) || [],
-    rating: typeof m?.rating === "string" ? parseFloat(m?.rating) : m?.rating || 0.0,
-    votes: m?.likeCount || 0,
-    year: m?.year || 2026,
-    duration: m?.duration ? `${m.duration} phút` : "—",
-    quality: m?.quality || "HD",
-    sub: m?.sub || "Vietsub",
-    director: m?.author?.name || "—",
-    cast: m?.movieActors?.map((ma: any) => ma?.actor?.name) || [],
-    description: m?.description || "",
-    videoUrl: m?.episodes?.[0]?.url || "",
-    views: m?.viewCount || 0,
-    isHot: m?.isHot || false,
-    episodes: m?.episodes?.map((ep: any) => ({
-      name: ep?.name || `Tập ${ep?.id}`,
-      url: ep?.url || "",
-      bunnyVideoId: ep?.bunnyVideoId,
-      bunnyStatus: ep?.bunnyStatus,
-      duration: ep?.duration || 0,
-    })) || [],
-  }));
+  const formattedMovies = moviesRaw.map(formatSlimMovie);
+  const formattedTopMovies = topMoviesRaw.map(formatSlimMovie);
 
   const siteUrl = getSiteUrl();
   const collectionSchema = {
@@ -128,8 +135,8 @@ export default async function PhimHotPage() {
     mainEntity: {
       "@type": "ItemList",
       name: "Danh Sách Phim Hot Đề Cử",
-      numberOfItems: formattedMovies.length,
-      itemListElement: formattedMovies.slice(0, 24).map((movie, index) => ({
+      numberOfItems: paginationMeta.totalItems || formattedMovies.length,
+      itemListElement: formattedMovies.slice(0, 16).map((movie, index) => ({
         "@type": "ListItem",
         position: index + 1,
         url: `${siteUrl}/movie/${movie.slug || movie.id}`,
@@ -160,10 +167,10 @@ export default async function PhimHotPage() {
             "Cập nhật liên tục",
           ]}
           movies={formattedMovies}
-          allMovies={formattedAllMovies}
+          allMovies={formattedTopMovies}
+          serverPagination={paginationMeta}
         />
       </div>
     </>
   );
 }
-

@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { getEpisodesPaginated, getAllMovies } from "@/lib/db/queries";
+import { getEpisodesPaginated, getTopViewedMovies } from "@/lib/db/queries";
 import TapPhimClient from "./TapPhimClient";
 import { getSiteUrl, getBunnyImageUrl } from "@/lib/utils";
 
@@ -15,6 +15,14 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const sortParam = typeof resolvedParams.sort === "string" ? resolvedParams.sort : "newest";
   const movieParam = typeof resolvedParams.movie === "string" ? resolvedParams.movie : "all";
   const searchParam = typeof resolvedParams.q === "string" ? resolvedParams.q : "";
+  const currentPage = Math.max(
+    1,
+    Number.parseInt(
+      typeof resolvedParams.page === "string" ? resolvedParams.page : "1",
+      10,
+    ) || 1,
+  );
+  const hasFilter = Boolean(searchParam || (movieParam && movieParam !== "all"));
 
   const siteUrl = getSiteUrl();
 
@@ -28,13 +36,20 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     title = `Tìm Kiếm Tập Phim: "${searchParam}" | Vam3D`;
     description = `Kết quả tìm kiếm tập phim hoạt hình 3D cho từ khóa "${searchParam}" tại Vam3D.`;
   }
+  if (currentPage > 1) {
+    title = `${title} – Trang ${currentPage}`;
+  }
 
-  const canonicalUrl = `${siteUrl}/tap-phim${sortParam === "views" ? "?sort=views" : ""}`;
+  const canonicalParams = new URLSearchParams();
+  if (sortParam === "views") canonicalParams.set("sort", "views");
+  if (currentPage > 1) canonicalParams.set("page", String(currentPage));
+  const qs = canonicalParams.toString();
+  const canonicalUrl = `${siteUrl}/tap-phim${qs ? `?${qs}` : ""}`;
 
   return {
     title,
     description,
-    ...(searchParam
+    ...(hasFilter
       ? {
           robots: {
             index: false,
@@ -96,7 +111,7 @@ export default async function TapPhimPage({ searchParams }: PageProps) {
         movieId: movieParam,
         search: searchParam,
       }).catch(() => ({ episodes: [], totalCount: 0, movies: [] })),
-      getAllMovies(60).catch(() => []),
+      getTopViewedMovies(5).catch(() => []),
     ]);
 
     initialData = epResults || { episodes: [], totalCount: 0, movies: [] };

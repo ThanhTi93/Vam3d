@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { connection } from "next/server";
 import { slugify, getSiteUrl } from "@/lib/utils";
+import { CATEGORY_CANONICAL_ALIASES } from "@/lib/categories";
 import { getSeoExcludedUrls } from "@/lib/db/settings";
 
 function normalizeUrlPath(raw: string): string {
@@ -69,15 +70,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
 
       if (dbCategories && dbCategories.length > 0) {
-        categoryPaths = dbCategories.map((cat) => {
-          const slug = cat.slug || slugify(cat.name) || encodeURIComponent(cat.name);
-          return {
+        categoryPaths = dbCategories
+          .map((cat) => {
+            const slug = (cat.slug || slugify(cat.name) || encodeURIComponent(cat.name)).toLowerCase();
+            return { slug };
+          })
+          .filter(({ slug }) => !CATEGORY_CANONICAL_ALIASES[slug])
+          .map(({ slug }) => ({
             url: `${siteUrl}/${slug}`,
             lastModified: new Date(),
             changeFrequency: "daily",
             priority: 0.8,
-          };
-        });
+          }));
       }
 
       // 3. Characters (Nhân vật) - Chỉ đưa URL canonical chính vào sitemap để tránh trùng lặp
