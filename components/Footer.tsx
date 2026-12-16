@@ -36,7 +36,7 @@ export default function Footer() {
               style={{ aspectRatio: "140 / 40" }}
             />
           </div>
-          <p className="text-xs leading-relaxed text-gray-500">
+          <p className="text-xs leading-relaxed text-gray-400">
             Mạng xã hội xem phim trực tuyến miễn phí lớn nhất Việt Nam. Phim HD Vietsub, Thuyết Minh đầy đủ.
           </p>
         </div>
@@ -95,12 +95,12 @@ export default function Footer() {
             <li><Link href="/chinh-sach-bao-mat" prefetch={false} className="hover:text-orange-500 transition-colors">Chính sách bảo mật</Link></li>
             <li><Link href="/khieu-nai-ban-quyen" prefetch={false} className="hover:text-orange-500 transition-colors">Khiếu nại bản quyền</Link></li>
           </ul>
-          <p className="text-[11px] text-gray-500 mb-1">Email hỗ trợ:</p>
+          <p className="text-[11px] text-gray-400 mb-1">Email hỗ trợ:</p>
           <p className="text-xs font-bold text-orange-500">contact@vam3dhentai.online</p>
         </div>
       </div>
 
-      <div className="max-w-[1600px] mx-auto border-t border-white/5 mt-8 pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-gray-600 gap-4">
+      <div className="max-w-[1600px] mx-auto border-t border-white/5 mt-8 pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-gray-400 gap-4">
         <p>© 2026 Vam3D. All rights reserved.</p>
         <p>Lưu ý: Nội dung trên website chỉ dành cho người dùng từ 18 tuổi trở lên (RTA).</p>
       </div>

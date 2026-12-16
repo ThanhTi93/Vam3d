@@ -89,7 +89,7 @@ export default function RankingsSidebar({ movies, initialAccounts }: RankingsSid
             onClick={() => setMainTab("episodes")}
             className={`py-1.5 px-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               mainTab === "episodes"
-                ? "bg-orange-500 text-white shadow-sm"
+                ? "bg-orange-700 text-white shadow-sm"
                 : "text-gray-400 hover:text-white"
             }`}
           >
@@ -101,7 +101,7 @@ export default function RankingsSidebar({ movies, initialAccounts }: RankingsSid
             onClick={() => setMainTab("accounts")}
             className={`py-1.5 px-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               mainTab === "accounts"
-                ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm shadow-orange-500/20"
+                ? "bg-gradient-to-r from-amber-700 to-orange-700 text-white shadow-sm shadow-orange-500/20"
                 : "text-gray-400 hover:text-white"
             }`}
           >
@@ -176,9 +176,9 @@ export default function RankingsSidebar({ movies, initialAccounts }: RankingsSid
 
                     {/* Bottom: Movie Title */}
                     <div className="absolute bottom-2 left-2.5 right-2.5 z-10">
-                      <h4 className="text-xs font-bold text-white line-clamp-1 group-hover:text-orange-400 transition-colors drop-shadow-md">
+                      <h3 className="text-xs font-bold text-white line-clamp-1 group-hover:text-orange-400 transition-colors drop-shadow-md">
                         {movieTitle}
-                      </h4>
+                      </h3>
                     </div>
                   </Link>
                 );

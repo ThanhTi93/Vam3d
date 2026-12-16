@@ -18,6 +18,7 @@ import {
   PRIMARY_NAV_CATEGORY_SLUGS,
 } from "@/lib/categories";
 import AvatarFrame from "@/components/ranking/AvatarFrame";
+import NotificationBell from "@/components/NotificationBell";
 
 const AvatarUpload = React.lazy(() => import("@/app/components/AvatarUpload"));
 
@@ -321,6 +322,8 @@ export default function Header() {
           <Suspense fallback={<div className="h-[38px] flex-1 min-w-0 md:w-64 bg-[#161925] animate-pulse rounded-full" />}>
             <SearchInput />
           </Suspense>
+
+          <NotificationBell />
 
           <Link
             href="/watchlist"

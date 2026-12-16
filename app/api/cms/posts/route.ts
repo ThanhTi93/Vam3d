@@ -5,6 +5,10 @@ import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { AnyPgColumn, AnyPgTable } from "drizzle-orm/pg-core";
 import { db, schema } from "@/lib/db";
+import {
+  notifyTelegramNewEpisode,
+  notifyTelegramNewGallery,
+} from "@/lib/telegram";
 
 export const dynamic = "force-dynamic";
 
@@ -987,6 +991,58 @@ export async function POST(req: Request) {
 
     const rowSlug = "slug" in insertedRow ? (insertedRow.slug as string | null) : null;
     revalidatePublicCache(col, rowSlug);
+
+    if (col === "episodes") {
+      const epRec = insertedRow as {
+        id: number;
+        name?: string | null;
+        slug?: string | null;
+        banner?: string | null;
+        idMovie?: number | null;
+      };
+      void (async () => {
+        try {
+          let movieName: string | null = null;
+          let movieSlug: string | null = null;
+          let movieImg: string | null = null;
+          if (epRec.idMovie) {
+            const m = await db.query.movies.findFirst({
+              where: (mt, { eq: eqFn }) => eqFn(mt.id, epRec.idMovie!),
+              columns: { name: true, slug: true, imgUrl: true },
+            });
+            movieName = m?.name ?? null;
+            movieSlug = m?.slug ?? null;
+            movieImg = m?.imgUrl ?? null;
+          }
+          await notifyTelegramNewEpisode({
+            movieName,
+            movieSlug,
+            movieId: epRec.idMovie ?? null,
+            episodeName: epRec.name || `Tập ${epRec.id}`,
+            episodeSlug: epRec.slug ?? null,
+            bannerUrl: epRec.banner || movieImg,
+          });
+        } catch {
+          // Non-fatal
+        }
+      })();
+    } else if (col === "ai_galleries") {
+      const galRec = insertedRow as {
+        id: number;
+        name?: string | null;
+        slug?: string | null;
+      };
+      const uploadedImages = Array.isArray(rawData.images)
+        ? rawData.images.filter((u): u is string => typeof u === "string" && u.trim().length > 0)
+        : [];
+      void notifyTelegramNewGallery({
+        galleryName: galRec.name || `Bộ Sưu Tập #${galRec.id}`,
+        gallerySlug: galRec.slug ?? null,
+        galleryId: galRec.id,
+        coverUrl: uploadedImages[0] ?? null,
+        imageCount: uploadedImages.length,
+      }).catch(() => {});
+    }
 
     return NextResponse.json(
       {

@@ -10,6 +10,7 @@ async function verifyAdmin() {
 
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { notifyTelegramNewEpisode } from "@/lib/telegram";
 
 function revalidateAdmin() {
   try {
@@ -462,11 +463,19 @@ export async function createEpisode(data: {
     try {
       const m = await db.query.movies.findFirst({
         where: (movieTable, { eq }) => eq(movieTable.id, data.idMovie),
-        columns: { slug: true }
+        columns: { name: true, slug: true, imgUrl: true }
       });
       if (m?.slug) {
         revalidatePath(`/movie/${m.slug}`, "page");
       }
+      void notifyTelegramNewEpisode({
+        movieName: m?.name ?? null,
+        movieSlug: m?.slug ?? null,
+        movieId: data.idMovie,
+        episodeName: episodeData.name || `Tập ${episodeId}`,
+        episodeSlug: slugify(episodeData.name || "tap"),
+        bannerUrl: episodeData.banner || m?.imgUrl || null,
+      }).catch(() => {});
     } catch {}
     revalidateTag(`movie:detail-${data.idMovie}`, "default");
   }
