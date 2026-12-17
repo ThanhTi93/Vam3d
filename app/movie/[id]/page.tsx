@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getMovieById, getAllMovies } from "@/lib/db/queries";
+import { getMovieById, getAllMovies, getTopViewedMovies } from "@/lib/db/queries";
 import MoviePageClient from "./MoviePageClient";
 import RankingsSidebar from "@/components/RankingsSidebar";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -210,7 +210,7 @@ export default async function MovieDetailPage({ params, searchParams }: MoviePag
     : undefined;
 
   try {
-    const allMovies = await getAllMovies(6);
+    const allMovies = await getTopViewedMovies(5);
 
     const movieData = movie as any;
 
@@ -224,6 +224,7 @@ export default async function MovieDetailPage({ params, searchParams }: MoviePag
       mobileBanner: ep.mobileBanner || "",
       duration: ep.duration || 0,
       views: ep.views || 0,
+      createdAt: ep.createdAt ? new Date(ep.createdAt).toISOString() : null,
       bunnyVideoId: ep.bunnyVideoId,
       bunnyStatus: ep.bunnyStatus,
       plan: ep.plan || null,
@@ -306,6 +307,7 @@ export default async function MovieDetailPage({ params, searchParams }: MoviePag
         mobileBanner: ep.mobileBanner || "",
         duration: ep.duration || 0,
         views: ep.views || 0,
+        createdAt: ep.createdAt ? new Date(ep.createdAt).toISOString() : null,
         bunnyVideoId: ep.bunnyVideoId,
         bunnyStatus: ep.bunnyStatus,
         plan: ep.plan || null,

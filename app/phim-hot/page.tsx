@@ -116,8 +116,10 @@ export default async function PhimHotPage({ searchParams }: PhimHotPageProps) {
     cast: [],
     description: "",
     videoUrl: "",
-    views: 0,
+    views: m?.views ?? m?.viewCount ?? 0,
     isHot: true,
+    episodeCount: m?.episodeCount ?? 0,
+    galleryCount: m?.galleryCount ?? 0,
     episodes: [],
   });
 

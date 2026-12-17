@@ -16,6 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { incrementEpisodeViews, incrementGalleryViews, incrementAccountViews } from "@/app/admin/actions";
 import { HomeGalleryCard } from "@/components/GalleryComponents";
+import EpisodeCard from "@/components/EpisodeCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import MovieComments from "@/components/movie/MovieComments";
 import AdBanner300x250 from "@/components/AdBanner300x250";
@@ -374,73 +375,19 @@ export default function MoviePageClient({
                       const displayImage = ep.mobileBanner || ep.banner || ep.movie?.mobileImgUrl || ep.movie?.imgUrl || ep.movie?.bannerUrl || "";
 
                       return (
-                        <Link
+                        <EpisodeCard
                           key={ep.id}
                           href={playUrl}
+                          title={ep.name || `Tập ${ep.id}`}
+                          movieName={ep.movie?.name || movie.title}
+                          imageUrl={displayImage}
+                          views={ep.views || 0}
+                          duration={ep.duration || 0}
+                          createdAt={ep.createdAt}
+                          plan={ep.plan}
+                          freeVipMode={freeVipMode}
                           onClick={(e) => handlePlayEpisodeItem(e, ep, targetIdx)}
-                          className="group bg-[#131520] border border-white/5 rounded-xl overflow-hidden flex flex-col hover:border-orange-500/30 transition-all duration-300 shadow-md shadow-black/40 h-full cursor-pointer"
-                        >
-                          <div className="relative aspect-video w-full bg-[#090a0f] overflow-hidden flex-shrink-0">
-                            {displayImage ? (
-                              <img
-                                src={getBunnyImageUrl(displayImage, 'thumb')}
-                                alt={`${ep.movie?.name || movie.title} - ${ep.name}`}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-gray-700">
-                                <Play className="w-6 h-6" />
-                              </div>
-                            )}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent z-10" />
-
-                            {/* VIP Plan Badge (only when not free) */}
-                            {!freeVipMode && ep.plan && ep.plan.level > 0 && (
-                              <div className="absolute top-2 right-2 z-20 max-w-[40%]">
-                                <span className="bg-amber-500 text-white font-extrabold text-[8px] px-1.5 py-0.5 rounded-sm shadow-md truncate block w-full text-center select-none">
-                                  {ep.plan.name}
-                                </span>
-                              </div>
-                            )}
-
-                            <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-15">
-                              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white shadow-lg scale-75 group-hover:scale-100 transition-transform duration-300">
-                                <Play className="w-4 h-4 fill-white ml-0.5" />
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="p-2.5 flex-grow flex flex-col justify-between">
-                            <div className="min-w-0">
-                              <h3 className="text-xs font-bold text-gray-100 line-clamp-1 group-hover:text-orange-400 transition-colors">
-                                {ep.movie?.name || movie.title}
-                              </h3>
-                              <div className="text-[9px] text-gray-400 font-medium mt-1.5 line-clamp-1 flex items-center gap-1.5 flex-wrap">
-                                <span className="text-gray-300 bg-white/5 border border-white/10 px-1 rounded-sm text-[8px] max-w-[80px] truncate">{ep.name}</span>
-                                {ep.duration > 0 ? (
-                                  <>
-                                    <span>•</span>
-                                    <span className="flex items-center gap-0.5">
-                                      <Clock className="w-2.5 h-2.5 inline" />
-                                      <span>{formatDuration(ep.duration)}</span>
-                                    </span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <span>•</span>
-                                    <span>Mới</span>
-                                  </>
-                                )}
-                                <span>•</span>
-                                <span className="flex items-center gap-0.5 text-orange-400/90 font-semibold">
-                                  <Eye className="w-2.5 h-2.5 inline text-orange-400" />
-                                  <span>{formatNumber(ep.views || 0)}</span>
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </Link>
+                        />
                       );
                     })}
                   </div>
@@ -553,7 +500,7 @@ export default function MoviePageClient({
                     <span>Đăng nhập trước khi xem để nhận Tu Vi!</span>
                   </div>
                   <Link
-                    href={`/login?callbackUrl=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname + window.location.search : "")}`}
+                    href={`/login?callbackUrl=${encodeURIComponent(`${pathname || `/movie/${movie.slug || movie.id}`}${searchParams?.toString() ? `?${searchParams.toString()}` : ""}`)}`}
                     className="font-bold text-orange-400 hover:text-orange-300 hover:underline shrink-0"
                   >
                     Đăng nhập →
@@ -606,80 +553,26 @@ export default function MoviePageClient({
                   <Tv className="w-4 h-4 text-orange-500" /> Chọn tập phim ({movie.episodes.length} tập):
                 </h2>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {movie.episodes.slice(0, 12).map((ep: any, idx: number) => {
                   const epSlug = ep.slug || (ep.name ? slugify(ep.name) : (idx + 1).toString());
                   const playUrl = `/movie/${movie.slug || movie.id}?ep=${epSlug}`;
                   const displayImage = ep.mobileBanner || ep.banner || movie.mobileThumbnail || movie.thumbnail || movie.banner || "";
 
                   return (
-                    <Link
+                    <EpisodeCard
                       key={ep.id ?? idx}
                       href={playUrl}
+                      title={ep.name || `Tập ${idx + 1}`}
+                      movieName={movie.title}
+                      imageUrl={displayImage}
+                      views={ep.views || 0}
+                      duration={ep.duration || 0}
+                      createdAt={ep.createdAt}
+                      plan={ep.plan}
+                      freeVipMode={freeVipMode}
                       onClick={(e) => handlePlayEpisodeItem(e, ep, idx)}
-                      className="group bg-[#131520] border border-white/5 rounded-xl overflow-hidden flex flex-col hover:border-orange-500/30 transition-all duration-300 shadow-md shadow-black/40 h-full cursor-pointer"
-                    >
-                      <div className="relative aspect-video w-full bg-[#090a0f] overflow-hidden flex-shrink-0">
-                        {displayImage ? (
-                          <img
-                            src={getBunnyImageUrl(displayImage, 'thumb')}
-                            alt={`${movie.title} - ${ep.name}`}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-700">
-                            <Play className="w-6 h-6" />
-                          </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent z-10" />
-
-                        {/* VIP Plan Badge (only when not free) */}
-                        {!freeVipMode && ep.plan && ep.plan.level > 0 && (
-                          <div className="absolute top-2 right-2 z-20 max-w-[40%]">
-                            <span className="bg-amber-500 text-white font-extrabold text-[8px] px-1.5 py-0.5 rounded-sm shadow-md truncate block w-full text-center select-none">
-                              {ep.plan.name}
-                            </span>
-                          </div>
-                        )}
-
-                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-15">
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white shadow-lg scale-75 group-hover:scale-100 transition-transform duration-300">
-                            <Play className="w-4 h-4 fill-white ml-0.5" />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="p-2.5 flex-grow flex flex-col justify-between">
-                        <div className="min-w-0">
-                          <h3 className="text-xs font-bold text-gray-100 line-clamp-1 group-hover:text-orange-400 transition-colors">
-                            {movie.title}
-                          </h3>
-                          <div className="text-[9px] text-gray-400 font-medium mt-1.5 line-clamp-1 flex items-center gap-1.5 flex-wrap">
-                            <span className="text-gray-300 bg-white/5 border border-white/10 px-1 rounded-sm text-[8px] max-w-[80px] truncate">{ep.name || `Tập ${idx + 1}`}</span>
-                            {ep.duration > 0 ? (
-                              <>
-                                <span>•</span>
-                                <span className="flex items-center gap-0.5">
-                                  <Clock className="w-2.5 h-2.5 inline" />
-                                  <span>{formatDuration(ep.duration)}</span>
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <span>•</span>
-                                <span>Mới</span>
-                              </>
-                            )}
-                            <span>•</span>
-                            <span className="flex items-center gap-0.5 text-orange-400/90 font-semibold">
-                              <Eye className="w-2.5 h-2.5 inline text-orange-400" />
-                              <span>{formatNumber(ep.views || 0)}</span>
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </Link>
+                    />
                   );
                 })}
               </div>

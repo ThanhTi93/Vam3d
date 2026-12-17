@@ -230,8 +230,10 @@ export default async function DynamicCategoryPage({
     cast: [],
     description: "",
     videoUrl: "",
-    views: m?.viewCount || 0,
+    views: m?.views ?? m?.viewCount ?? 0,
     isHot: m?.isHot || false,
+    episodeCount: m?.episodeCount ?? 0,
+    galleryCount: m?.galleryCount ?? 0,
     episodes: [],
   });
 

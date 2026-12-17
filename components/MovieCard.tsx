@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Star, Play, Clock } from "lucide-react";
+import { Heart, Star, Play, Film, Images } from "lucide-react";
 import { useWatchlist } from "@/app/context/watchlistContext";
 import { getBunnyImageUrl } from "@/lib/utils";
 import { Movie } from "@/types";
@@ -94,10 +94,14 @@ export default function MovieCard({
             {movie.originalTitle}
           </p>
         </div>
-        <div className="flex items-center justify-between mt-2.5 text-[9px] text-gray-400 font-bold border-t border-white/5 pt-2">
-          <span>{movie.year}</span>
-          <span className="flex items-center gap-0.5">
-            <Clock className="w-3 h-3" /> {movie.duration}
+        <div className="flex items-center justify-between mt-2.5 text-[10px] text-gray-400 font-semibold border-t border-white/5 pt-2 gap-2">
+          <span className="flex items-center gap-1 truncate">
+            <Film className="w-3 h-3 text-orange-400 shrink-0" />
+            <span>{movie.episodeCount ?? movie.episodes?.length ?? 0} tập</span>
+          </span>
+          <span className="flex items-center gap-1 truncate">
+            <Images className="w-3 h-3 text-amber-400 shrink-0" />
+            <span>{movie.galleryCount ?? movie.aiGalleries?.length ?? 0} bộ sưu tập</span>
           </span>
         </div>
       </div>

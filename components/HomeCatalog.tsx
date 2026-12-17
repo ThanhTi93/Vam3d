@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { Flame, Award, Film, Tv, TrendingUp, Camera, Play, Clock, ArrowRight } from "lucide-react";
+import { Flame, Award, Film, Tv, TrendingUp, Camera, Play, Clock, ArrowRight, Eye } from "lucide-react";
 import MovieCard from "@/components/MovieCard";
+import EpisodeCard from "@/components/EpisodeCard";
 import RankingsSidebar from "@/components/RankingsSidebar";
 import { HomeGallerySection, GalleryDetailModal } from "@/components/GalleryComponents";
 import Link from "next/link";
@@ -176,23 +177,6 @@ function HomeCatalogContent({
                 />
               )}
 
-              {/* AI Galleries Section */}
-              {(topViewedGalleries && topViewedGalleries.length > 0
-                ? topViewedGalleries
-                : galleries
-              ).length > 0 && (
-                <HomeGallerySection
-                  title="Bộ Sưu Tập AI Xem Nhiều Nhất"
-                  galleries={
-                    topViewedGalleries && topViewedGalleries.length > 0
-                      ? topViewedGalleries.slice(0, 6)
-                      : [...galleries].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 6)
-                  }
-                  onViewAll={() => router.push("/gallery")}
-                  onSelectGallery={handleSelectGallery}
-                />
-              )}
-
               {/* Newest AI Galleries Section */}
               {(latestGalleries && latestGalleries.length > 0
                 ? latestGalleries
@@ -211,6 +195,23 @@ function HomeCatalogContent({
                     latestGalleries && latestGalleries.length > 0
                       ? latestGalleries.slice(0, 6)
                       : [...galleries].sort((a, b) => b.id - a.id).slice(0, 6)
+                  }
+                  onViewAll={() => router.push("/gallery")}
+                  onSelectGallery={handleSelectGallery}
+                />
+              )}
+
+              {/* AI Galleries Section */}
+              {(topViewedGalleries && topViewedGalleries.length > 0
+                ? topViewedGalleries
+                : galleries
+              ).length > 0 && (
+                <HomeGallerySection
+                  title="Bộ Sưu Tập AI Xem Nhiều Nhất"
+                  galleries={
+                    topViewedGalleries && topViewedGalleries.length > 0
+                      ? topViewedGalleries.slice(0, 6)
+                      : [...galleries].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 6)
                   }
                   onViewAll={() => router.push("/gallery")}
                   onSelectGallery={handleSelectGallery}
@@ -300,84 +301,23 @@ function LatestEpisodesSection({
           const movieSlug = ep.movie?.slug || ep.idMovie || ep.movie?.id;
           const epSlug = ep.slug || (ep.name ? slugify(ep.name) : ep.id);
           const playUrl = `/movie/${movieSlug}?ep=${epSlug}`;
-          
           const displayImage = ep.mobileBanner || ep.banner || ep.movie?.mobileImgUrl || ep.movie?.imgUrl || ep.movie?.bannerUrl || "";
 
           return (
-            <Link
+            <EpisodeCard
               key={ep.id}
               href={playUrl}
-              prefetch={false}
-              className="group bg-[#131520] border border-white/5 rounded-xl overflow-hidden flex flex-col hover:border-orange-500/30 transition-all duration-300 shadow-md shadow-black/40 h-full"
-            >
-              <div className="relative aspect-video w-full bg-[#090a0f] overflow-hidden flex-shrink-0">
-                {displayImage ? (
-                  <Image
-                    src={getBunnyImageUrl(displayImage, 'thumb')}
-                    alt={`${ep.movie?.name} - ${ep.name}`}
-                    fill
-                    priority={isPrioritySection && index < 4}
-                    fetchPriority={(isPrioritySection && index < 4) ? "high" : undefined}
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-gray-700">
-                    <Play className="w-6 h-6" />
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent z-10" />
-                
-                {/* VIP Plan Badge (only when not free) */}
-                {!freeVipMode && ep.plan && ep.plan.level > 0 && (
-                  <div className="absolute top-2 right-2 z-20 max-w-[40%]">
-                    <span className="bg-amber-500 text-white font-extrabold text-[8px] px-1.5 py-0.5 rounded-sm shadow-md truncate block w-full text-center select-none">
-                      {ep.plan.name}
-                    </span>
-                  </div>
-                )}
-                
-                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-15">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white shadow-lg scale-75 group-hover:scale-100 transition-transform duration-300">
-                    <Play className="w-4 h-4 fill-white ml-0.5" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-2.5 flex-grow flex flex-col justify-between">
-                <div className="min-w-0">
-                  <h3 className="text-xs font-bold text-gray-100 line-clamp-1 group-hover:text-orange-400 transition-colors">
-                    {ep.name || `Tập ${ep.id}`}
-                  </h3>
-                  <div className="text-[9px] text-gray-400 font-medium mt-1.5 line-clamp-1 flex items-center gap-1 flex-wrap">
-                    <span className="text-gray-300 bg-white/5 border border-white/10 px-1 rounded-sm text-[8px] max-w-[110px] truncate" title={ep.movie?.name}>
-                      {ep.movie?.name || "Phim"}
-                    </span>
-                    {ep.duration > 0 && (
-                      <>
-                        <span>•</span>
-                        <span className="flex items-center gap-0.5">
-                          <Clock className="w-2.5 h-2.5 inline" />
-                          <span>{formatDuration(ep.duration)}</span>
-                        </span>
-                      </>
-                    )}
-                    {showViews && (
-                      <>
-                        <span>•</span>
-                        <span>👁️ {formatNumber(ep.views || 0)}</span>
-                      </>
-                    )}
-                    {!ep.duration && !showViews && (
-                      <>
-                        <span>•</span>
-                        <span>Mới</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </Link>
+              title={ep.name || `Tập ${ep.id}`}
+              movieName={ep.movie?.name || "Phim"}
+              imageUrl={displayImage}
+              views={ep.views || 0}
+              duration={ep.duration || 0}
+              createdAt={ep.createdAt}
+              plan={ep.plan}
+              freeVipMode={freeVipMode}
+              showViews={showViews}
+              priority={isPrioritySection && index < 4}
+            />
           );
         })}
       </div>

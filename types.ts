@@ -36,6 +36,8 @@ export interface Movie {
   views: number;
   isHot: boolean;
   displayOrder?: number;
+  episodeCount?: number;
+  galleryCount?: number;
   episodes?: Episode[];
   aiGalleries?: any[];
   plan?: any;

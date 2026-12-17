@@ -18,6 +18,7 @@ import {
   Tv
 } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import EpisodeCard from "@/components/EpisodeCard";
 import RankingsSidebar from "@/components/RankingsSidebar";
 import { Input } from "@/components/ui/input";
 import { getBunnyImageUrl, formatDuration, slugify } from "@/lib/utils";
@@ -252,83 +253,22 @@ export default function TapPhimClient({
                   const isFree = !ep.idPlan || ep.plan?.level === 0;
 
                   return (
-                    <Link
+                    <EpisodeCard
                       key={ep.id}
                       href={playUrl}
-                      prefetch={false}
-                      className="group bg-[#131520] border border-white/5 rounded-xl overflow-hidden flex flex-col hover:border-orange-500/40 hover:shadow-xl hover:shadow-orange-500/10 transition-all duration-300 shadow-md shadow-black/40 h-full"
-                    >
-                      {/* Video Thumbnail */}
-                      <div className="relative aspect-video w-full bg-[#090a0f] overflow-hidden flex-shrink-0">
-                        {displayImage ? (
-                          <Image
-                            src={getBunnyImageUrl(displayImage, "thumb")}
-                            alt={`${movieName} - ${epName}`}
-                            fill
-                            className="object-cover group-hover:scale-105 transition-transform duration-500"
-                            sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-700">
-                            <Film className="w-8 h-8 stroke-1" />
-                          </div>
-                        )}
-
-                        {/* Dark gradient overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                        {/* Play hover button */}
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 backdrop-blur-[2px]">
-                          <div className="w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
-                            <Play className="w-5 h-5 fill-white ml-0.5" />
-                          </div>
-                        </div>
-
-                        {/* Top Badges: VIP Plan (only when not free) */}
-                        {!freeVipMode && !isFree && ep.plan && ep.plan.level > 0 && (
-                          <div className="absolute top-2 right-2 z-20">
-                            <span className="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded shadow">
-                              {planName || ep.plan.name || "VIP"}
-                            </span>
-                          </div>
-                        )}
-
-                        {/* Bottom Info inside thumbnail: Duration & Views */}
-                        <div className="absolute bottom-1.5 left-2 right-2 flex items-center justify-between text-[10px] text-gray-300 font-medium">
-                          <span className="flex items-center gap-1 bg-black/60 px-1.5 py-0.5 rounded backdrop-blur-sm">
-                            <Clock className="w-3 h-3 text-orange-400" />
-                            {formatDuration(ep.duration || 0)}
-                          </span>
-                          <span className="flex items-center gap-1 bg-black/60 px-1.5 py-0.5 rounded backdrop-blur-sm">
-                            <Eye className="w-3 h-3 text-gray-400" />
-                            {ep.views || 0}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Card Meta Body */}
-                      <div className="p-3 flex-1 flex flex-col justify-between space-y-1.5">
-                        <div>
-                          <h3 className="text-xs sm:text-sm font-bold text-white group-hover:text-orange-400 transition-colors line-clamp-1">
-                            {epName}
-                          </h3>
-                          <p className="text-[11px] text-gray-400 line-clamp-1 mt-0.5 font-medium">
-                            {movieName}
-                          </p>
-                        </div>
-
-                        {/* Characters Tag if available */}
-                        {ep.episodesCharacters && ep.episodesCharacters.length > 0 && (
-                          <div className="flex flex-wrap gap-1 pt-1 border-t border-white/5">
-                            {ep.episodesCharacters.slice(0, 2).map((ec: any) => (
-                              <span key={ec.id} className="text-[9px] text-gray-400 bg-white/5 px-1.5 py-0.5 rounded">
-                                {ec.character?.name}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </Link>
+                      title={epName}
+                      movieName={movieName}
+                      imageUrl={displayImage}
+                      views={ep.views || 0}
+                      duration={ep.duration || 0}
+                      createdAt={ep.createdAt}
+                      plan={!isFree ? ep.plan : null}
+                      freeVipMode={freeVipMode}
+                      tags={ep.episodesCharacters?.map((ec: any) => ({
+                        id: ec.id,
+                        name: ec.character?.name || "",
+                      })).filter((t: any) => t.name)}
+                    />
                   );
                 })}
               </div>

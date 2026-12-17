@@ -3,6 +3,75 @@ import { eq, and, or, ilike, inArray, count, isNull, desc, asc, notInArray, ne, 
 import { slugify } from "@/lib/utils";
 import { cache } from "react";
 
+// ─── Attach lightweight SQL episodeCount, galleryCount & total views (episodes + galleries) ─
+async function attachMovieCounts<T extends { id: number }>(
+  movies: T[],
+): Promise<(T & { episodeCount: number; galleryCount: number; views: number; viewCount: number })[]> {
+  if (!db || movies.length === 0) {
+    return movies.map((m) => ({ ...m, episodeCount: 0, galleryCount: 0, views: 0, viewCount: 0 }));
+  }
+
+  const ids = movies.map((m) => m.id).filter((id): id is number => typeof id === "number");
+  if (ids.length === 0) {
+    return movies.map((m) => ({ ...m, episodeCount: 0, galleryCount: 0, views: 0, viewCount: 0 }));
+  }
+
+  try {
+    const [epStats, galStats] = await Promise.all([
+      db
+        .select({
+          idMovie: schema.episodes.idMovie,
+          total: count(schema.episodes.id),
+          totalViews: sql<number>`COALESCE(SUM(${schema.episodes.views}), 0)`,
+        })
+        .from(schema.episodes)
+        .where(and(eq(schema.episodes.status, 1), inArray(schema.episodes.idMovie, ids)))
+        .groupBy(schema.episodes.idMovie),
+      db
+        .select({
+          idMovie: schema.aiGalleries.idMovie,
+          total: count(schema.aiGalleries.id),
+          totalViews: sql<number>`COALESCE(SUM(${schema.aiGalleries.views}), 0)`,
+        })
+        .from(schema.aiGalleries)
+        .where(and(eq(schema.aiGalleries.status, 1), inArray(schema.aiGalleries.idMovie, ids)))
+        .groupBy(schema.aiGalleries.idMovie),
+    ]);
+
+    const epCountMap = new Map<number, number>();
+    const epViewsMap = new Map<number, number>();
+    for (const row of epStats) {
+      if (row.idMovie != null) {
+        epCountMap.set(row.idMovie, Number(row.total) || 0);
+        epViewsMap.set(row.idMovie, Number(row.totalViews) || 0);
+      }
+    }
+
+    const galCountMap = new Map<number, number>();
+    const galViewsMap = new Map<number, number>();
+    for (const row of galStats) {
+      if (row.idMovie != null) {
+        galCountMap.set(row.idMovie, Number(row.total) || 0);
+        galViewsMap.set(row.idMovie, Number(row.totalViews) || 0);
+      }
+    }
+
+    return movies.map((m) => {
+      const combinedViews = (epViewsMap.get(m.id) ?? 0) + (galViewsMap.get(m.id) ?? 0);
+      return {
+        ...m,
+        episodeCount: epCountMap.get(m.id) ?? 0,
+        galleryCount: galCountMap.get(m.id) ?? 0,
+        views: combinedViews,
+        viewCount: combinedViews,
+      };
+    });
+  } catch (err) {
+    console.error("Error in attachMovieCounts:", err);
+    return movies.map((m) => ({ ...m, episodeCount: 0, galleryCount: 0, views: 0, viewCount: 0 }));
+  }
+}
+
 // ─── Get All Movies ─────────────────────────────────────────────────────────
 export const getAllMovies = cache(async (limit = 100) => {
   try {
@@ -25,7 +94,8 @@ export const getAllMovies = cache(async (limit = 100) => {
       },
     });
 
-    return result.map((m: any) => ({
+    const withCounts = await attachMovieCounts(result);
+    return withCounts.map((m: any) => ({
       ...m,
       movieActors: [],
     }));
@@ -112,7 +182,8 @@ export const getMoviesPaginated = cache(
             })
           : [];
 
-      return { items, totalItems, totalPages, page: safePage, pageSize };
+      const itemsWithCounts = await attachMovieCounts(items);
+      return { items: itemsWithCounts, totalItems, totalPages, page: safePage, pageSize };
     } catch (err) {
       console.error("Error in getMoviesPaginated:", err);
       return { items: [] as any[], totalItems: 0, totalPages: 1, page: 1, pageSize };
@@ -128,7 +199,7 @@ export const searchMoviesLean = cache(async (query: string, limit = 24) => {
   try {
     const pattern = `%${trimmed}%`;
     const slugPattern = `%${slugify(trimmed)}%`;
-    return await db.query.movies.findMany({
+    const found = await db.query.movies.findMany({
       where: (movies, { and, eq, or, ilike }) =>
         and(
           eq(movies.status, 1),
@@ -144,24 +215,20 @@ export const searchMoviesLean = cache(async (query: string, limit = 24) => {
         displayOrder: true,
       },
     });
+    return await attachMovieCounts(found);
   } catch (err) {
     console.error("Error in searchMoviesLean:", err);
     return [];
   }
 });
 
-// ─── Get Top Viewed Movies (Lean — exact limit for RankingsSidebar) ─────────
+// ─── Get Top Viewed Movies (Lean — exact limit for RankingsSidebar, ranked by episodes + galleries views) ─────────
 export const getTopViewedMovies = cache(async (limit = 5) => {
   try {
     if (!db) return [];
 
-    return await db.query.movies.findMany({
+    const activeMovies = await db.query.movies.findMany({
       where: (movies, { eq }) => eq(movies.status, 1),
-      orderBy: (movies, { desc }) => [
-        sql`CASE WHEN ${movies.displayOrder} > 0 THEN ${movies.displayOrder} ELSE 999999 END ASC`,
-        desc(movies.id),
-      ],
-      limit,
       columns: {
         id: true,
         slug: true,
@@ -170,6 +237,17 @@ export const getTopViewedMovies = cache(async (limit = 5) => {
         displayOrder: true,
       },
     });
+
+    const withStats = await attachMovieCounts(activeMovies);
+    return withStats
+      .sort((a, b) => {
+        if (b.views !== a.views) return b.views - a.views;
+        const orderA = (a.displayOrder ?? 0) > 0 ? a.displayOrder! : 999999;
+        const orderB = (b.displayOrder ?? 0) > 0 ? b.displayOrder! : 999999;
+        if (orderA !== orderB) return orderA - orderB;
+        return b.id - a.id;
+      })
+      .slice(0, limit);
   } catch (err) {
     console.error("Error in getTopViewedMovies:", err);
     return [];
@@ -275,8 +353,9 @@ export const getMoviesByCategoryPaginated = cache(
             })
           : [];
 
+      const itemsWithCounts = await attachMovieCounts(items);
       return {
-        items,
+        items: itemsWithCounts,
         totalItems,
         totalPages,
         page: safePage,

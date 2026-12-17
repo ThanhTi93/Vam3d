@@ -129,9 +129,11 @@ export default async function Home({ searchParams }: HomePageProps) {
     cast: [],
     description: "",
     videoUrl: "",
-    views: 0,
+    views: m?.views ?? m?.viewCount ?? 0,
     isHot: false,
     displayOrder: m?.displayOrder ?? 0,
+    episodeCount: m?.episodeCount ?? 0,
+    galleryCount: m?.galleryCount ?? 0,
     episodes: [],
   });
 
@@ -144,6 +146,7 @@ export default async function Home({ searchParams }: HomePageProps) {
     slug: ep?.slug || "",
     views: ep?.views || 0,
     duration: ep?.duration || 0,
+    createdAt: ep?.createdAt ? new Date(ep.createdAt).toISOString() : null,
     banner: ep?.banner || "",
     mobileBanner: ep?.mobileBanner || "",
     idMovie: ep?.idMovie ?? ep?.movie?.id,

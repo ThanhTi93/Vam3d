@@ -43,6 +43,8 @@ export default async function WatchlistPage() {
       videoUrl: m.episodes?.[0]?.url || "",
       views: m.viewCount || 0,
       isHot: m.isHot || false,
+      episodeCount: m.episodeCount ?? 0,
+      galleryCount: m.galleryCount ?? 0,
       episodes: m.episodes?.map((ep: any) => ({
         name: ep.name || `Tập ${ep.id}`,
         url: ep.url || "",
