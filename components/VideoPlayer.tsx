@@ -89,6 +89,7 @@ export default function VideoPlayer({
       hlsRef.current.startLoad();
     }
     if (videoRef.current) {
+      videoRef.current.preload = "auto";
       videoRef.current.play().catch(() => {});
     }
   }, []);
@@ -100,6 +101,7 @@ export default function VideoPlayer({
       if (hlsRef.current) {
         hlsRef.current.startLoad();
       }
+      videoRef.current.preload = "auto";
       videoRef.current.currentTime = resumeTime;
       videoRef.current.play().catch(() => {});
       setResumeTime(null);
@@ -163,13 +165,13 @@ export default function VideoPlayer({
         const shouldLoadImmediately = autoPlay || hasStarted;
         const hls = new Hls({
           autoStartLoad: shouldLoadImmediately,
-          maxBufferLength: 10,       // Cost-saving: Buffer at most 10 seconds ahead (was 30s)
-          maxMaxBufferLength: 15,    // Cap maximum buffer length at 15 seconds (was 60s)
-          maxBufferSize: 8 * 1024 * 1024, // Cost-saving: Cap buffer memory to 8MB (was 30MB)
-          backBufferLength: 5,       // Aggressively free memory of watched parts
+          maxBufferLength: 60,            // Buffer 60s ahead for smooth playback (R2 free egress)
+          maxMaxBufferLength: 120,        // Allow up to 2 minutes buffered ahead
+          maxBufferSize: 60 * 1024 * 1024, // 60MB buffer cap for 1080p/4K streams
+          backBufferLength: 30,           // Keep 30s watched so quick rewinds don't re-buffer
           enableWorker: true,
           lowLatencyMode: false,
-          capLevelToPlayerSize: true, // Cost-saving: don't load 1080p if screen is small
+          capLevelToPlayerSize: true,
           startLevel: -1,
         });
 
@@ -294,7 +296,7 @@ export default function VideoPlayer({
           <video
             ref={videoRef}
             controls
-            preload={autoPlay || hasStarted ? "metadata" : "none"}
+            preload={autoPlay || hasStarted ? "auto" : "none"}
             poster={poster ? getBunnyImageUrl(poster, 'display') : undefined}
             onPlay={() => {
               if (!hasStarted) {
