@@ -125,6 +125,8 @@ Cuối cùng, liệt kê ngắn những việc chủ website phải tự làm: R
 
 ## 10. Ràng buộc riêng của dự án Vam3D
 
-- [BẮT BUỘC] Domain canonical cố định là `https://www.vam3dhentai.online` — tuyệt đối không tự ý đổi giữa `www` và `non-www` nếu chưa có xác nhận rõ ràng của chủ website.
+- [BẮT BUỘC] **Giữ ổn định 100% kỹ thuật & URL**: Tuyệt đối không tự ý đổi cấu trúc URL/slug hiện có (`/`, `/[categoryName]`, `/movie/[slug]`, `/gallery/[slug]`, `/nhan-vat/[slug]`, `/tac-gia/[slug]`, `/tap-phim`, `/phim-hot`), không xóa trang đã index, không sửa `robots.txt`, `sitemap.xml` hay cấu hình redirect/index khi chưa có xác nhận rõ ràng của chủ website.
+- [BẮT BUỘC] Domain canonical cố định là `https://www.vam3dhentai.online` (`www`) kèm redirect `non-www` → `www` — tuyệt đối không đổi qua lại giữa `www` và `non-www` hay gỡ redirect này.
+- [BẮT BUỘC] Không tạo thêm danh mục, thể loại hay trang tag trùng nghĩa (gây trùng lặp nội dung / keyword cannibalization với các danh mục trụ cột như `/sex-ai`, `/sex-3d`, `/hentai-3d`, `/hoat-hinh-3d-trung-quoc`).
 - [BẮT BUỘC] Mọi trang danh sách public (`/`, `/[categoryName]`, `/phim-hot`, `/tap-phim`, `/gallery`, `/nhan-vat`, `/dien-vien`, `/tac-gia`) phải dùng truy vấn gọn (chỉ chọn đúng cột cần render) và phân trang server (`LIMIT/OFFSET`), không nhồi mảng `episodes[]` thừa vào RSC payload.
 - [BẮT BUỘC] Không tự gán điểm đánh giá giả (`aggregateRating`) nếu bảng DB không có dữ liệu đánh giá thật.

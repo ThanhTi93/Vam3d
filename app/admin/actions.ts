@@ -5363,3 +5363,56 @@ export async function submitIndexNowAction(specificUrls?: string[]) {
     return { success: false, error: error?.message || "Lỗi khi gửi yêu cầu IndexNow" };
   }
 }
+
+// ─────────────────────────────────────────────────────────────────
+// GOOGLE SEARCH CONSOLE (GSC LIVE API INTEGRATION)
+// ─────────────────────────────────────────────────────────────────
+
+export async function getGscStatusAction() {
+  try {
+    await verifyAdmin();
+    const { getGscConfigStatus } = await import("@/lib/seo/gsc-client");
+    const status = await getGscConfigStatus();
+    return { success: true, status };
+  } catch (error: any) {
+    return { success: false, error: error?.message || "Lỗi kiểm tra trạng thái GSC" };
+  }
+}
+
+export async function saveGscConfigAction(input: {
+  siteUrl: string;
+  serviceAccountJson?: string;
+  clientId?: string;
+  clientSecret?: string;
+  refreshToken?: string;
+}) {
+  try {
+    await verifyAdmin();
+    const { saveAndVerifyGscConfig } = await import("@/lib/seo/gsc-client");
+    return await saveAndVerifyGscConfig(input);
+  } catch (error: any) {
+    return { success: false, status: undefined, error: error?.message || "Lỗi lưu cấu hình GSC" };
+  }
+}
+
+export async function disconnectGscAction() {
+  try {
+    await verifyAdmin();
+    const { disconnectGscConfig } = await import("@/lib/seo/gsc-client");
+    await disconnectGscConfig();
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error?.message || "Lỗi ngắt kết nối GSC" };
+  }
+}
+
+export async function fetchGscDashboardAction(days: number = 28) {
+  try {
+    await verifyAdmin();
+    const { fetchGscDashboardData } = await import("@/lib/seo/gsc-client");
+    const data = await fetchGscDashboardData(days);
+    return { success: true, data };
+  } catch (error: any) {
+    return { success: false, error: error?.message || "Lỗi tải dữ liệu GSC" };
+  }
+}

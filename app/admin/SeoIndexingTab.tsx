@@ -19,7 +19,9 @@ import {
   FileText,
   Info,
   ShieldCheck,
+  TrendingUp,
 } from "lucide-react";
+import GscDashboardPanel from "./GscDashboardPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -54,7 +56,7 @@ export default function SeoIndexingTab({ showToast }: SeoIndexingTabProps) {
   });
 
   // UI Tab Filter states
-  const [activeSubTab, setActiveSubTab] = useState<"active" | "excluded" | "bulk_import" | "guide">("active");
+  const [activeSubTab, setActiveSubTab] = useState<"gsc_live" | "active" | "excluded" | "bulk_import" | "guide">("gsc_live");
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
 
@@ -321,7 +323,18 @@ export default function SeoIndexingTab({ showToast }: SeoIndexingTabProps) {
       </div>
 
       {/* ─── NAVIGATION SUB-TABS ─── */}
-      <div className="flex border-b border-white/10 gap-2">
+      <div className="flex border-b border-white/10 gap-2 overflow-x-auto">
+        <button
+          onClick={() => setActiveSubTab("gsc_live")}
+          className={`pb-3 px-3 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-all whitespace-nowrap cursor-pointer ${
+            activeSubTab === "gsc_live"
+              ? "border-orange-500 text-orange-400"
+              : "border-transparent text-gray-400 hover:text-gray-200"
+          }`}
+        >
+          <TrendingUp className="w-4 h-4" />
+          GSC Live &amp; Kế Hoạch SEO
+        </button>
         <button
           onClick={() => setActiveSubTab("active")}
           className={`pb-3 px-3 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
@@ -367,6 +380,11 @@ export default function SeoIndexingTab({ showToast }: SeoIndexingTabProps) {
           Giải Thích Lỗi & Hướng Dẫn
         </button>
       </div>
+
+      {/* ─── TAB 0: GSC LIVE ANALYTICS & SEO PLAN ─── */}
+      {activeSubTab === "gsc_live" && (
+        <GscDashboardPanel showToast={showToast} />
+      )}
 
       {/* ─── TAB 1: ACTIVE VALID SITEMAP URLS ─── */}
       {activeSubTab === "active" && (
