@@ -4,6 +4,7 @@ import {
   getMoviesByCategoryPaginated,
   getTopViewedMovies,
   getAllCategories,
+  getLatestEpisodesByMovieIds,
 } from "@/lib/db/queries";
 import CategoryCatalog from "@/components/CategoryCatalog";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -179,6 +180,7 @@ export default async function DynamicCategoryPage({
 
   let movies: any[] = [];
   let topMovies: any[] = [];
+  let latestCategoryEpisodes: any[] = [];
   let paginationMeta = {
     page: requestedPage,
     pageSize,
@@ -203,6 +205,32 @@ export default async function DynamicCategoryPage({
       totalItems: pagedResult.totalItems,
       totalPages: pagedResult.totalPages,
     };
+
+    const movieIds = movies
+      .map((m: any) => Number(m?.id))
+      .filter((id: number) => Number.isFinite(id) && id > 0);
+    if (movieIds.length > 0) {
+      const epsRaw = await getLatestEpisodesByMovieIds(movieIds, 8).catch(() => []);
+      latestCategoryEpisodes = (epsRaw || []).map((ep: any) => ({
+        id: ep.id,
+        name: ep.name || `Tập ${ep.id}`,
+        slug: ep.slug || "",
+        banner: ep.banner || "",
+        views: ep.views || 0,
+        duration: ep.duration || 0,
+        createdAt: ep.createdAt ? new Date(ep.createdAt).toISOString() : null,
+        idMovie: ep.idMovie ?? ep.movie?.id,
+        plan: ep.plan ? { name: ep.plan.name, level: ep.plan.level } : null,
+        movie: ep.movie
+          ? {
+              id: ep.movie.id,
+              name: ep.movie.name,
+              slug: ep.movie.slug || "",
+              imgUrl: ep.movie.imgUrl || "",
+            }
+          : undefined,
+      }));
+    }
   } catch (err) {
     console.error("Error loading category movies:", err);
   }
@@ -315,6 +343,7 @@ export default async function DynamicCategoryPage({
           categoryFaqs={categoryDetails.faqs || []}
           movies={formattedMovies}
           allMovies={formattedAllMovies}
+          latestEpisodes={latestCategoryEpisodes}
           serverPagination={paginationMeta}
           allCategories={allDbCategories
             .map((c) => ({

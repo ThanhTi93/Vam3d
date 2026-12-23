@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     "phim thuyết minh",
     "phim hd",
     "vam3d",
+    "vam 3d",
     "phim lẻ",
     "phim bộ",
     "phim chiếu rạp",
@@ -84,6 +85,7 @@ const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Vam3D",
+  alternateName: ["Vam 3D", "Vam3D Hentai"],
   url: siteUrl,
   description:
     "Mạng xã hội xem phim trực tuyến miễn phí lớn nhất Việt Nam.",
@@ -101,6 +103,7 @@ const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Vam3D",
+  alternateName: ["Vam 3D", "Vam3D Hentai"],
   url: siteUrl,
   logo: `${siteUrl}/logo.png`,
 };

@@ -15,11 +15,15 @@ import {
   HelpCircle, 
   Tv, 
   Flame,
-  Clapperboard
+  Clapperboard,
+  Play,
+  ArrowRight
 } from "lucide-react";
 import MovieCard from "@/components/MovieCard";
+import EpisodeCard from "@/components/EpisodeCard";
 import RankingsSidebar from "@/components/RankingsSidebar";
 import AdGalleryNativeBanner from "@/components/AdGalleryNativeBanner";
+import { useAuth } from "@/app/context/AuthContext";
 import { Movie } from "@/types";
 import {
   DEFAULT_CATEGORIES,
@@ -38,6 +42,7 @@ interface CategoryCatalogProps {
   categoryFaqs?: CategoryFAQ[];
   movies: Movie[];
   allMovies: Movie[];
+  latestEpisodes?: any[];
   serverPagination?: {
     page: number;
     pageSize: number;
@@ -56,12 +61,13 @@ export default function CategoryCatalog({
   categoryFaqs = [],
   movies,
   allMovies,
+  latestEpisodes = [],
   serverPagination,
   allCategories,
 }: CategoryCatalogProps) {
+  const { freeVipMode } = useAuth();
   const [selectedGenre, setSelectedGenre] = useState<string>("Tất cả");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [isDescExpanded, setIsDescExpanded] = useState<boolean>(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   const availableCategories = React.useMemo(() => {
@@ -192,35 +198,17 @@ export default function CategoryCatalog({
             </p>
           </div>
 
-          {/* Category Description with Read More / Read Less */}
+          {/* Category Description (fully visible SSR for mobile-first SEO) */}
           {categoryDescription && (
-            <div className="bg-[#0b0c13]/70 backdrop-blur-md rounded-xl p-4 sm:p-5 border border-white/5 space-y-3">
-              <div className="text-gray-300 text-xs sm:text-sm leading-relaxed">
+            <div className="bg-[#0b0c13]/70 backdrop-blur-md rounded-xl p-4 sm:p-5 border border-white/5 space-y-2.5">
+              <div className="text-gray-300 text-xs sm:text-sm leading-relaxed space-y-2.5">
                 <p>{categoryDescription}</p>
                 {categoryLongDescription && (
-                  <p className={`mt-2.5 text-gray-400 border-t border-white/5 pt-2.5 ${isDescExpanded ? "block" : "hidden"}`}>
+                  <p className="text-gray-400 border-t border-white/5 pt-2.5">
                     {categoryLongDescription}
                   </p>
                 )}
               </div>
-
-              {categoryLongDescription && (
-                <button
-                  type="button"
-                  onClick={() => setIsDescExpanded(!isDescExpanded)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-orange-400 hover:text-orange-300 transition-colors cursor-pointer"
-                >
-                  {isDescExpanded ? (
-                    <>
-                      Thu gọn mô tả <ChevronUp className="w-3.5 h-3.5" />
-                    </>
-                  ) : (
-                    <>
-                      Xem thêm chi tiết <ChevronDown className="w-3.5 h-3.5" />
-                    </>
-                  )}
-                </button>
-              )}
             </div>
           )}
 
@@ -520,6 +508,49 @@ export default function CategoryCatalog({
                 </button>
               )}
             </div>
+          )}
+
+          {/* ─── LATEST EPISODES IN THIS CATEGORY (FRESHNESS & ENGAGEMENT) ─── */}
+          {latestEpisodes && latestEpisodes.length > 0 && (
+            <section className="mt-10 pt-8 border-t border-white/10 space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-sm sm:text-lg font-extrabold tracking-wider text-white uppercase flex items-center gap-2">
+                  <Play className="w-4 h-4 sm:w-5 sm:h-5 text-orange-500 fill-orange-500/20" />
+                  <span>Tập Phim {categoryTitle} Mới Nhất</span>
+                </h2>
+                <Link
+                  href="/tap-phim?sort=newest"
+                  prefetch={false}
+                  className="text-xs font-bold text-gray-400 hover:text-orange-400 flex items-center gap-1 transition-colors group whitespace-nowrap"
+                >
+                  <span>Xem tất cả</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                {latestEpisodes.map((ep: any) => {
+                  const movieSlug = ep.movie?.slug || ep.idMovie || ep.movie?.id;
+                  const epSlug = ep.slug || (ep.name ? slugify(ep.name) : ep.id);
+                  const playUrl = `/movie/${movieSlug}?ep=${epSlug}`;
+                  const displayImage = ep.banner || ep.movie?.imgUrl || "";
+                  return (
+                    <EpisodeCard
+                      key={ep.id}
+                      href={playUrl}
+                      title={ep.name || `Tập ${ep.id}`}
+                      movieName={ep.movie?.name || "Phim"}
+                      imageUrl={displayImage}
+                      views={ep.views || 0}
+                      duration={ep.duration || 0}
+                      createdAt={ep.createdAt}
+                      plan={ep.plan}
+                      freeVipMode={freeVipMode}
+                    />
+                  );
+                })}
+              </div>
+            </section>
           )}
 
           {/* ─── SEO FAQ & DETAILED INFORMATIONAL SECTION ─── */}

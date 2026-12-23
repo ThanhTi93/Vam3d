@@ -374,6 +374,53 @@ export const getMoviesByCategoryPaginated = cache(
   },
 );
 
+// ─── Get Latest Episodes for specific Movie IDs (Lean, strict LIMIT for Category freshness) ─
+export const getLatestEpisodesByMovieIds = cache(
+  async (movieIds: number[], limit = 8) => {
+    const cleanIds = movieIds.filter((id) => typeof id === "number" && id > 0);
+    if (!db || cleanIds.length === 0) return [];
+
+    try {
+      const safeLimit = Math.min(24, Math.max(1, limit));
+      return await db.query.episodes.findMany({
+        where: (ep, { and, eq, inArray }) =>
+          and(eq(ep.status, 1), inArray(ep.idMovie, cleanIds)),
+        orderBy: (ep, { desc }) => [desc(ep.id)],
+        limit: safeLimit,
+        columns: {
+          id: true,
+          name: true,
+          slug: true,
+          banner: true,
+          views: true,
+          duration: true,
+          createdAt: true,
+          idMovie: true,
+        },
+        with: {
+          movie: {
+            columns: {
+              id: true,
+              name: true,
+              slug: true,
+              imgUrl: true,
+            },
+          },
+          plan: {
+            columns: {
+              name: true,
+              level: true,
+            },
+          },
+        },
+      });
+    } catch (err) {
+      console.error("Error in getLatestEpisodesByMovieIds:", err);
+      return [];
+    }
+  },
+);
+
 // ─── Get Movies by Category slug or name ────────────────────────────────────
 export const getMoviesByCategory = cache(async (categoryIdentifier: string) => {
   try {

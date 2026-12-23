@@ -224,7 +224,7 @@ function HomeCatalogContent({
                   Vam3D – Kho Phim Hoạt Hình 3D, Anime Vietsub &amp; Bộ Sưu Tập AI 4K
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                  Chào mừng bạn đến với <strong className="text-gray-200">Vam3D</strong> – nền tảng xem phim hoạt hình 3D, anime Vietsub, thuyết minh Full HD và kho{" "}
+                  Chào mừng bạn đến với <strong className="text-gray-200">Vam3D</strong> (<strong className="text-gray-200">Vam 3D</strong>) – nền tảng xem phim hoạt hình 3D, anime Vietsub, thuyết minh Full HD và kho{" "}
                   <Link href="/gallery" prefetch={false} className="text-orange-400 hover:text-orange-300 underline underline-offset-2 transition-colors">
                     Bộ Sưu Tập Ảnh AI 4K
                   </Link>{" "}

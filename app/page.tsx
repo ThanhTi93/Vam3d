@@ -12,7 +12,7 @@ import HomeCatalog from "@/components/HomeCatalog";
 import { getSiteUrl, buildAggregateRating, getBunnyImageUrl } from "@/lib/utils";
 
 const homeTitle = "Vam3D – Xem Phim Hoạt Hình 3D & Anime Vietsub Thuyết Minh HD";
-const homeDescription = "Website xem phim hoạt hình 3D, anime vietsub, thuyết minh Full HD miễn phí hàng đầu cùng kho bộ sưu tập ảnh AI 4K độc quyền cập nhật mỗi ngày tại Vam3D.";
+const homeDescription = "Vam3D (Vam 3D) – Website xem phim hoạt hình 3D, anime Vietsub, thuyết minh Full HD miễn phí cùng kho bộ sưu tập ảnh AI 4K độc quyền cập nhật mỗi ngày.";
 
 interface HomePageProps {
   searchParams?: Promise<{ q?: string; genre?: string }>;
