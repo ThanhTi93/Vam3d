@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import Image from "next/image";
 import { Flame, Award, Film, Tv, TrendingUp, Camera, Play, Clock, ArrowRight, Eye } from "lucide-react";
 import MovieCard from "@/components/MovieCard";
@@ -8,7 +8,7 @@ import EpisodeCard from "@/components/EpisodeCard";
 import RankingsSidebar from "@/components/RankingsSidebar";
 import { HomeGallerySection, GalleryDetailModal } from "@/components/GalleryComponents";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { getBunnyImageUrl, formatRelativeTime, formatDuration, formatNumber, slugify } from "@/lib/utils";
 import { Movie } from "@/types";
@@ -26,6 +26,20 @@ interface HomeCatalogProps {
   mostViewedEpisodes?: any[];
 }
 
+function HomeSearchSync({
+  onSync,
+}: {
+  onSync: (q: string, genre: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const q = searchParams?.get("q") || "";
+    const genre = searchParams?.get("genre") || "Tất cả";
+    onSync(q, genre);
+  }, [searchParams, onSync]);
+  return null;
+}
+
 function HomeCatalogContent({ 
   movies, 
   initialSearchQuery = "",
@@ -40,6 +54,9 @@ function HomeCatalogContent({
   const { freeVipMode } = useAuth();
   const [selectedGenre, setSelectedGenre] = useState<string>("Tất cả");
   const [searchQuery, setSearchQuery] = useState<string>(initialSearchQuery);
+  const [liveSearchResults, setLiveSearchResults] = useState<Movie[] | null>(
+    searchResults ?? null,
+  );
   const [selectedGallery, setSelectedGallery] = useState<any | null>(null);
 
   const handleSelectGallery = (g: any) => {
@@ -48,19 +65,37 @@ function HomeCatalogContent({
     }
   };
 
-  useEffect(() => {
-    setSearchQuery(initialSearchQuery);
-  }, [initialSearchQuery]);
+  const handleSearchSync = React.useCallback((q: string, genre: string) => {
+    setSearchQuery(q);
+    setSelectedGenre(genre || "Tất cả");
+  }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const qParam = params.get("q") || "";
-      const genreParam = params.get("genre");
-      if (qParam) setSearchQuery(qParam);
-      if (genreParam) setSelectedGenre(genreParam);
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setLiveSearchResults(null);
+      return;
     }
-  }, []);
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, {
+        signal: controller.signal,
+      })
+        .then((res) => (res.ok ? res.json() : { items: [] }))
+        .then((data) => {
+          if (Array.isArray(data?.items)) {
+            setLiveSearchResults(data.items);
+          }
+        })
+        .catch(() => {});
+    }, 180);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery]);
 
   const handleSelectGenre = (genre: string) => {
     setSelectedGenre(genre);
@@ -76,15 +111,11 @@ function HomeCatalogContent({
   };
 
   const getFilteredMoviesList = () => {
-    if (
-      searchQuery.trim() &&
-      searchResults &&
-      searchQuery.trim() === initialSearchQuery.trim()
-    ) {
-      return searchResults;
+    if (searchQuery.trim() && liveSearchResults) {
+      return liveSearchResults;
     }
 
-    let list = searchResults && searchResults.length > 0 ? searchResults : movies;
+    let list = movies;
 
     if (selectedGenre !== "Tất cả") {
       list = list.filter((m) => m.genres && m.genres.includes(selectedGenre));
@@ -110,6 +141,9 @@ function HomeCatalogContent({
 
   return (
     <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-8">
+      <Suspense fallback={null}>
+        <HomeSearchSync onSync={handleSearchSync} />
+      </Suspense>
       <h1 className="sr-only">Vam3D – Xem Phim Hoạt Hình 3D & Anime Vietsub Thuyết Minh HD</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

@@ -24,6 +24,7 @@ export function HomeGalleryCard({
   const { freeVipMode } = useAuth();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [hovered, setHovered] = useState(false);
+  const [fallbackToDisplay, setFallbackToDisplay] = useState(false);
 
   useEffect(() => {
     if (!hovered || !g.images || g.images.length <= 1) return;
@@ -36,6 +37,9 @@ export function HomeGalleryCard({
 
   const activeImage = g.images && g.images.length > 0 ? g.images[currentIdx] : null;
   const imageUrl = activeImage?.imgUrl || "";
+  const resolvedSrc = imageUrl
+    ? getBunnyImageUrl(imageUrl, fallbackToDisplay ? "display" : "thumb")
+    : "";
   const gallerySlug = g.slug || g.id?.toString();
   const galleryUrl = `/gallery/${encodeURIComponent(gallerySlug)}`;
 
@@ -67,13 +71,16 @@ export function HomeGalleryCard({
       />
 
       <div className="absolute inset-0 w-full h-full bg-[#090a0f] overflow-hidden">
-        {imageUrl ? (
+        {resolvedSrc ? (
           <Image
-            src={getBunnyImageUrl(imageUrl, 'thumb')}
+            src={resolvedSrc}
             alt={g.name || "AI Gallery"}
             fill
             priority={priority}
             fetchPriority={priority ? "high" : undefined}
+            onError={() => {
+              if (!fallbackToDisplay) setFallbackToDisplay(true);
+            }}
             className={`object-cover group-hover:scale-105 transition-all duration-500 absolute inset-0 ${priority ? "" : "animate-in fade-in"}`}
             sizes="(max-width: 768px) 50vw, 25vw"
           />

@@ -111,16 +111,19 @@ export async function POST(request: Request) {
       })
     );
 
-    // Auto-generate companion .thumb.webp (520px mobile card thumbnail) on Cloudflare R2 for movies & episode banners
+    // Auto-generate companion .thumb.webp on Cloudflare R2 for movies, episode banners & AI galleries
     if (
-      /^(movies|banners)\/[^/]+\.(webp|png|jpe?g)$/i.test(uploadPath) &&
-      !uploadPath.endsWith(".thumb.webp")
+      /^(movies|banners|ai_galleries)\/.+\.(webp|png|jpe?g)$/i.test(uploadPath) &&
+      !uploadPath.endsWith(".thumb.webp") &&
+      !uploadPath.endsWith("/thumb.webp") &&
+      !uploadPath.endsWith("/display.webp")
     ) {
       try {
         const thumbKey = uploadPath.replace(/\.(webp|png|jpe?g)$/i, ".thumb.webp");
+        const targetWidth = uploadPath.startsWith("ai_galleries/") ? 420 : 520;
         const thumbBuffer = await sharp(rawBuffer)
-          .resize({ width: 520, withoutEnlargement: true })
-          .webp({ quality: 78, effort: 5 })
+          .resize({ width: targetWidth, withoutEnlargement: true })
+          .webp({ quality: 78, effort: 4 })
           .toBuffer();
         await s3.send(
           new PutObjectCommand({

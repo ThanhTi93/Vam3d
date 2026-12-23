@@ -163,12 +163,12 @@ export default function Header() {
         <div className="flex items-center justify-between md:justify-start gap-8">
           <Link href="/" prefetch={false} className="flex items-center gap-2 group">
             <Image
-              src="/logo.png"
+              src="/logo.webp"
               alt="Vam3D Logo"
-              width={140}
+              width={44}
               height={40}
               className="object-contain transition-transform group-hover:scale-105 h-10 w-auto"
-              style={{ aspectRatio: "140 / 40" }}
+              style={{ aspectRatio: "88 / 80" }}
             />
           </Link>
 

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import {
   getHotMovies,
   getTopViewedMovies,
-  searchMoviesLean,
   getMostViewedEpisodes,
   getLatestEpisodes,
   getLatestGalleries,
@@ -14,62 +13,52 @@ import { getSiteUrl, buildAggregateRating, getBunnyImageUrl } from "@/lib/utils"
 const homeTitle = "Vam3D – Xem Phim Hoạt Hình 3D & Anime Vietsub Thuyết Minh HD";
 const homeDescription = "Vam3D (Vam 3D) – Website xem phim hoạt hình 3D, anime Vietsub, thuyết minh Full HD miễn phí cùng kho bộ sưu tập ảnh AI 4K độc quyền cập nhật mỗi ngày.";
 
-interface HomePageProps {
-  searchParams?: Promise<{ q?: string; genre?: string }>;
-}
-
-export async function generateMetadata({
-  searchParams,
-}: HomePageProps): Promise<Metadata> {
-  const sp = searchParams ? await searchParams : {};
-  const hasFilterQuery = Boolean(sp?.q?.trim() || sp?.genre?.trim());
-
-  return {
-    title: hasFilterQuery
-      ? `Tìm kiếm: ${sp?.q?.trim() || sp?.genre?.trim()} | Vam3D`
-      : homeTitle,
-    description: homeDescription,
-    alternates: {
-      canonical: "/",
-    },
-    robots: {
-      index: !hasFilterQuery,
+export const metadata: Metadata = {
+  title: homeTitle,
+  description: homeDescription,
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
       follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
     },
-    openGraph: {
-      title: homeTitle,
-      description: homeDescription,
-      url: "/",
-      type: "website",
-      locale: "vi_VN",
-      siteName: "Vam3D",
-      images: [
-        {
-          url: "/og-image.jpg",
-          width: 1200,
-          height: 630,
-          alt: homeTitle,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: homeTitle,
-      description: homeDescription,
-      images: ["/og-image.jpg"],
-    },
-  };
-}
+  },
+  openGraph: {
+    title: homeTitle,
+    description: homeDescription,
+    url: "/",
+    type: "website",
+    locale: "vi_VN",
+    siteName: "Vam3D",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: homeTitle,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: homeTitle,
+    description: homeDescription,
+    images: ["/og-image.jpg"],
+  },
+};
 
 export const revalidate = 3600;
 
-export default async function Home({ searchParams }: HomePageProps) {
-  const sp = searchParams ? await searchParams : {};
-  const searchQuery = (sp?.q || "").trim();
-
+export default async function Home() {
   let hotMoviesRaw: any[] = [];
   let topViewedMoviesRaw: any[] = [];
-  let searchResultsRaw: any[] = [];
   let latestGalleries: any[] = [];
   let topViewedGalleries: any[] = [];
   let latestEpisodes: any[] = [];
@@ -79,7 +68,6 @@ export default async function Home({ searchParams }: HomePageProps) {
     const results = await Promise.all([
       getHotMovies().catch(() => []),
       getTopViewedMovies(5).catch(() => []),
-      searchQuery ? searchMoviesLean(searchQuery, 24).catch(() => []) : Promise.resolve([]),
       getLatestGalleries(6).catch(() => []),
       getTopViewedGalleries(6).catch(() => []),
       getLatestEpisodes(4).catch(() => []),
@@ -87,11 +75,10 @@ export default async function Home({ searchParams }: HomePageProps) {
     ]);
     hotMoviesRaw = results[0] || [];
     topViewedMoviesRaw = results[1] || [];
-    searchResultsRaw = results[2] || [];
-    latestGalleries = results[3] || [];
-    topViewedGalleries = results[4] || [];
-    latestEpisodes = results[5] || [];
-    mostViewedEpisodes = results[6] || [];
+    latestGalleries = results[2] || [];
+    topViewedGalleries = results[3] || [];
+    latestEpisodes = results[4] || [];
+    mostViewedEpisodes = results[5] || [];
   } catch (err) {
     console.error("Error loading home page data:", err);
   }
@@ -138,7 +125,6 @@ export default async function Home({ searchParams }: HomePageProps) {
   });
 
   const formattedTopMovies = (topViewedMoviesRaw || []).map(formatSlimCardMovie);
-  const formattedSearchResults = (searchResultsRaw || []).map(formatSlimCardMovie);
 
   const trimEpisodeForCard = (ep: any) => ({
     id: ep?.id,
@@ -202,8 +188,6 @@ export default async function Home({ searchParams }: HomePageProps) {
       <div className="flex-1 flex flex-col">
         <HomeCatalog
           movies={formattedTopMovies}
-          initialSearchQuery={searchQuery}
-          searchResults={searchQuery ? formattedSearchResults : undefined}
           galleries={latestGalleries}
           latestGalleries={latestGalleries}
           topViewedGalleries={topViewedGalleries}

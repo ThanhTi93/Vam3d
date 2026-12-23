@@ -28,12 +28,12 @@ export default function Footer() {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Image
-              src="/logo.png"
+              src="/logo.webp"
               alt="Vam3D Logo"
-              width={140}
+              width={44}
               height={40}
               className="object-contain h-10 w-auto"
-              style={{ aspectRatio: "140 / 40" }}
+              style={{ aspectRatio: "88 / 80" }}
             />
           </div>
           <p className="text-xs leading-relaxed text-gray-400">
