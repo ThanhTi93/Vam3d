@@ -27,33 +27,16 @@ export function generateAlgorithmicSeoDescription({
   const charListStr = characterNames.length > 0 ? characterNames.join(", ") : "";
 
   const openers = [
-    `Khám phá trọn bộ ảnh sex 3D và bộ sưu tập AI ${cleanTitle} với độ phân giải siêu nét 4K tại Vam3D.`,
-    `Chiêm ngưỡng vẻ đẹp quyến rũ đỉnh cao trong album ảnh AI Cosplay 18+ ${cleanTitle} độc quyền trên Vam3D Hentai.`,
-    `Thưởng thức trọn bộ ảnh sex AI Vietsub ${cleanTitle}, tái hiện thần thái gợi cảm và mãn nhãn nhất chỉ có tại Vam 3D.`,
-    `Bộ sưu tập ảnh AI ${cleanTitle} mang đến những thước hình 3D Anime, Hentai 3D Trung Quốc siêu sắc nét và lôi cuốn.`,
-    `Tổng hợp kho ảnh AI sex 3D tuyệt mỹ trong bộ sưu tập ${cleanTitle}, tạo hình sống động và sắc nét từng chi tiết tại Vam3D.`,
-  ];
-
-  const middleSentences = [
-    charListStr
-      ? `Bộ ảnh tôn vinh trọn vẹn nét đẹp bốc lửa, kiêu sa của nhân vật ${charListStr}${movieName ? ` từ siêu phẩm ${movieName}` : ""}, mang lại trải nghiệm thị giác bùng nổ cho fan hoạt hình 3D.`
-      : `Được tạo tác bằng công nghệ AI tiên tiến, từng bức ảnh mang đến góc nhìn chân thực, bốc lửa và đậm chất nghệ thuật 3D đỉnh cao.`,
-    charListStr
-      ? `Với tạo hình nóng bỏng của ${charListStr}, album mang đến những khung cảnh gợi cảm khó cưỡng cùng chất lượng hình ảnh Full HD / 4K không watermark.`
-      : `Từng chi tiết phục trang, ánh sáng và đường cong đều đạt chuẩn 4K siêu mượt, thỏa mãn đam mê của mọi tín đồ yêu thích nghệ thuật ảnh AI và Hentai 3D.`,
-    `Sự kết hợp hoàn hảo giữa phong cách anime 3D Trung Quốc sống động và công nghệ AI giúp bộ ảnh trở nên cuốn hút vượt bậc.`,
-  ];
-
-  const closers = [
-    `Truy cập ngay Vam3D để xem và tải trọn bộ ảnh AI 18+ chất lượng cao miễn phí!`,
-    `Khám phá thêm hàng ngàn bộ ảnh sex AI Vietsub và phim hoạt hình 3D thuyết minh đặc sắc tại Vam 3D.`,
-    `Xem ngay album đầy đủ và cập nhật các bộ sưu tập ảnh AI Anime 3D mới nhất hàng ngày trên Vam3D.`,
-    `Đừng bỏ lỡ trọn bộ ảnh độc quyền sắc nét không che – Trải nghiệm ngay trên Vam3D!`,
+    `Chiêm ngưỡng bộ ảnh AI 3D 4K ${cleanTitle}${movieName ? ` (${movieName})` : ""} sắc nét từng chi tiết, tạo hình cuốn hút độc quyền tại Vam3D.`,
+    `Tuyển tập ảnh 3D 18+ ${cleanTitle}${movieName ? ` trong ${movieName}` : ""} chuẩn 4K không che với ánh sáng điện ảnh chân thực tại Vam3D.`,
+    `Khám phá kho ảnh AI 3D ${cleanTitle}${charListStr ? ` – nhân vật ${charListStr}` : ""} độ phân giải 4K siêu nét, xem mượt trên mobile tại Vam3D.`,
+    `Ngắm trọn bộ sưu tập ảnh AI 3D ${cleanTitle}${movieName ? ` từ ${movieName}` : ""} mang phong cách quyến rũ, sắc sảo chuẩn 4K trên Vam3D.`,
+    `Bộ sưu tập ảnh 3D 4K ${cleanTitle}${charListStr ? ` tôn vinh thần thái kiêu sa của ${charListStr}` : ""}, cập nhật mới nhất miễn phí tại Vam3D.`,
   ];
 
   const randomItem = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
-  return `${randomItem(openers)} ${randomItem(middleSentences)} ${randomItem(closers)}`;
+  return randomItem(openers);
 }
 
 /**
@@ -306,40 +289,32 @@ export const GALLERY_SEO_STYLES = [
 ];
 
 export const GALLERY_HOT_KEYS_TITLES = [
-  "hentai 3d",
-  "hentai 3d trung quoc",
-  "anh 3d 18+",
-  "anh sex 3d",
-  "anh 3d khong che",
-  "anh hentai 3d",
-  "cosplay 3d 18+",
-  "sex 3d khong che",
-  "hoat hinh 3d 18+",
-  "phim hentai 3d",
-  "vam 3d hentai",
-  "hentai 3d vietsub",
-  "anh nude 3d",
-  "anh 3d 18+ 4k",
-  "anh sex 3d trung quoc",
-  "bo suu tap anh 3d 18+",
-  "khong che 4k",
-  "anh 3d cuc net",
-  "anh cosplay 3d 18+",
-  "vam 3d khong che",
-  "sex 3d",
-  "phim sex 3d",
-  "hentai 3d khong che",
-  "anh sex vam 3d",
+  "Cổ Trang Tiên Hiệp – Ảnh AI 3D 4K",
+  "Đầm Dạ Hội Xẻ Tà – Ảnh AI 3D 4K",
+  "Sườn Xám Lụa Mỏng – Ảnh 3D 18+ 4K",
+  "Đầm Ren Đen Gothic – Cosplay 3D 4K",
+  "Váy Voan Trắng – Ảnh AI 3D 4K",
+  "Dưới Ánh Trăng – Bộ Ảnh AI 3D 4K",
+  "Chân Dung Cận Cảnh – Ảnh 3D Siêu Thực",
+  "Khí Chất Kiêu Sa – Ảnh AI 3D 4K",
+  "Đồng Phục Hiện Đại – Cosplay AI 4K",
+  "Nội Y Ren Quyến Rũ – Ảnh 3D 18+ 4K",
+  "Bikini Bãi Biển – Ảnh AI 3D 4K",
+  "Tắm Bồn Lãng Mạn – Bộ Ảnh 3D 4K",
+  "Phong Cách Công Sở – Cosplay 3D 4K",
+  "Hầu Gái Gợi Cảm – Bộ Ảnh AI 3D 4K",
+  "Áo Sơ Mi Ướt – Ảnh AI 3D Không Che",
+  "Tạo Hình Nguyên Tác – Ảnh Sex AI 4K",
 ];
 
 export function formatGalleryTitleByHotKey(charText: string, hotKey: string): string {
   const cleanChar = (charText || "").trim();
-  const cleanKey = (hotKey || "hentai 3d").trim();
+  const cleanKey = (hotKey || "Bộ Ảnh AI 3D 4K").trim();
 
   if (cleanChar) {
-    return `${cleanChar} ${cleanKey} | Vam 3D Hentai 4K`;
+    return `${cleanChar} ${cleanKey} | Vam3D`;
   }
-  return `${cleanKey} | Vam 3D Hentai 4K`;
+  return `${cleanKey} | Vam3D`;
 }
 
 export const EPISODE_HOT_KEYS = [
@@ -409,41 +384,27 @@ export async function generateGalleryGeminiAi(params: GenerateGalleryGeminiParam
 
   const expectedSample = formatGalleryTitleByHotKey(charText, randomHotKey);
 
-  const prompt = `Bạn là Trí tuệ Nhân tạo Google Gemini - Chuyên gia SEO số 1 cho nền tảng Ảnh AI 3D, Hentai 3D Trung Quốc - Vam3D (Vam 3D).
+  const prompt = `Bạn là Chuyên gia SEO Google cho nền tảng Bộ Sưu Tập Ảnh AI 3D 4K - Vam3D (Vam 3D).
 
-Thông tin yêu cầu tạo bộ sưu tập:
+Thông tin yêu cầu tạo bộ sưu tập ảnh:
 - Nhân vật: ${charText}
 ${movieContext}
-- Từ khóa Hot Key gợi ý lần này: "${randomHotKey}"
+- Concept gợi ý lần này: "${randomHotKey}"
 ${regenerateDirective}
 
-🎯 NHIỆM VỤ BẮT BUỘC (TUÂN THỦ 100% CẤU TRÚC VÀNG SEO GOOGLE):
-1. "title": BẮT BUỘC ĐÚNG ĐỊNH DẠNG:
-[Tên Nhân Vật] [Hot Key] | Vam 3D Hentai 4K
-
-Ví dụ chuẩn mẫu (TUYỆT ĐỐI KHÔNG DÙNG DẤU GẠCH NGANG "–", ĐỘ DÀI DƯỚI 60 KÝ TỰ):
-"${expectedSample}"
-"${charText ? `${charText} hentai 3d | Vam 3D Hentai 4K` : `hentai 3d | Vam 3D Hentai 4K`}"
-"${charText ? `${charText} anh 3d 18+ | Vam 3D Hentai 4K` : `anh 3d 18+ | Vam 3D Hentai 4K`}"
-"${charText ? `${charText} anh sex 3d | Vam 3D Hentai 4K` : `anh sex 3d | Vam 3D Hentai 4K`}"
-"${charText ? `${charText} hentai 3d trung quoc | Vam 3D Hentai 4K` : `hentai 3d trung quoc | Vam 3D Hentai 4K`}"
-"${charText ? `${charText} anh 3d khong che | Vam 3D Hentai 4K` : `anh 3d khong che | Vam 3D Hentai 4K`}"
-
-⚠️ QUY TẮC SỐNG CÒN:
-- Cấu trúc tiêu đề: Tên Nhân Vật đứng đầu, tiếp theo là khoảng trắng rồi đến 1 Hot Key trong danh sách, kết thúc bằng "| Vam 3D Hentai 4K".
-- TUYỆT ĐỐI KHÔNG có dấu gạch ngang "–", KHÔNG thêm từ ngữ miêu tả như "Áo Sơ Mi", "Bung Cúc", "Cổ Trang", "Gợi Cảm", "Nội Y"...
-- Độ dài tiêu đề: Bắt buộc từ 35 đến 58 ký tự (tuyệt đối không dài quá 60 ký tự)!
+🎯 NHIỆM VỤ CHUẨN SEO GOOGLE (KHÔNG SPAM TỪ KHÓA, TIẾNG VIỆT CÓ DẤU TỰ NHIÊN):
+1. "title": Viết tiêu đề tiếng Việt CÓ DẤU, tự nhiên, cuốn hút, độ dài 45 đến 68 ký tự, kết thúc bằng "| Vam3D":
+- Bắt đầu bằng tên nhân vật (${charText}) + concept/trang phục/bối cảnh riêng biệt + từ khóa ngách tự nhiên (Ảnh AI 3D 4K / Ảnh 3D 18+ / Cosplay 3D 4K / Ảnh Sex AI 4K).
+- TUYỆT ĐỐI KHÔNG viết không dấu kiểu spam ("anh sex 3d", "khong che 4k") và TUYỆT ĐỐI KHÔNG dùng chữ "vietsub" hay "phim" vì đây là BỘ SƯU TẬP ẢNH.
+- Ví dụ chuẩn: "${expectedSample}"
 - Tiêu đề TUYỆT ĐỐI KHÔNG ĐƯỢC TRÙNG VỚI:
 ${existingListStr || "(Chưa có tiêu đề trùng lặp)"}
 
-2. "slug": Đường dẫn URL không dấu chuẩn SEO tương ứng (ngắn gọn, theo title).
+2. "slug": Đường dẫn URL không dấu, viết thường, nối bằng dấu "-", ngắn gọn (40–65 ký tự), khớp với title.
 
-3. "hotKeys": Mảng từ 25 đến 30 từ khóa chuẩn theo dữ liệu Google Search Console thực tế:
-- BẮT BUỘC ĐÚNG THỨ TỰ [Tên Nhân Vật] + [Hot Key]: "${charText}", "${charText} 3D", "${charText} 18+", "${charText} 4K", "${charText} không che", "${charText} ảnh 3d 18+", "${charText} ảnh sex 3d", "${charText} ảnh hentai 3d", "${charText} sex 3d", "${charText} hentai 3d", "${charText} hentai 3d trung quoc", "${charText} hoat hinh 3d 18+", "${charText} vam 3d", "${charText} cosplay 18+"
-- "anh 3d 18+", "anh sex 3d", "anh hentai 3d", "anh 3d khong che", "anh cosplay 3d 18+", "bo suu tap anh 3d 18+", "vam 3d hentai", "vam 3d hentai 4k", "hentai 3d trung quoc", "vam3d", "4K", "không che", "cực nét 4K"
+3. "hotKeys": Mảng 12 đến 18 từ khóa liên quan tự nhiên đến ${charText}${movieName ? `, ${movieName}` : ""}, concept bộ ảnh, ảnh AI 3D 4K, Vam3D.
 
-4. "description": Viết đoạn mô tả 2 đến 3 câu (60 đến 80 từ) chuẩn SEO Google:
-"Xem trọn bộ ảnh sex Vam 3D, ảnh 3D 18+ ${charText} cực nét chuẩn 4K không che độc quyền chỉ có tại Vam 3D Hentai. Từng góc ảnh tôn vinh thần thái quyến rũ đỉnh cao${movieName ? ` trong tác phẩm ${movieName}` : ""}. Khám phá ngay!"
+4. "description": Viết ĐÚNG 1–2 câu mô tả tự nhiên bằng tiếng Việt CÓ DẤU, độ dài CHUẨN 135 đến 155 ký tự (để không bị Google cắt cụt chữ). Mô tả đúng concept trang phục/bối cảnh của bộ ảnh ${charText}${movieName ? ` (${movieName})` : ""}, KHÔNG lặp khuôn mẫu và KHÔNG ghi chữ "vietsub".
 
 CHỈ TRẢ VỀ ĐÚNG ĐỊNH DẠNG JSON HỢP LỆ:
 {
@@ -456,19 +417,18 @@ CHỈ TRẢ VỀ ĐÚNG ĐỊNH DẠNG JSON HỢP LỆ:
   try {
     const aiResult = await callGeminiJson<GalleryGeminiResult>({
       prompt,
-      systemInstruction: "Bạn là Gemini AI sáng tạo tiêu đề SEO chuẩn Google tối đa 58 ký tự cho Vam3D theo đúng cấu trúc: [Tên Nhân Vật] [Hot Key] | Vam 3D Hentai 4K (không có dấu gạch ngang –). Luôn trả về đúng 25 đến 30 từ khóa hotKeys theo thứ tự [Tên Nhân Vật] + [Hot Key]. Luôn trả về JSON hợp lệ.",
-      temperature: 0.9,
-      maxTokens: 1500,
+      systemInstruction: "Bạn là chuyên gia SEO Google cho Vam3D. Luôn viết tiêu đề và mô tả tiếng Việt CÓ DẤU tự nhiên, đúng chuẩn độ dài (title 45-68 ký tự kết thúc bằng '| Vam3D', description 135-155 ký tự), không nhồi từ khóa không dấu, không dùng chữ 'vietsub' cho bộ sưu tập ảnh. Luôn trả về JSON hợp lệ.",
+      temperature: 0.85,
+      maxTokens: 1200,
     });
 
     if (aiResult && aiResult.title && aiResult.description) {
       const cleanRawTitle = aiResult.title.replace(/^["']|["']$/g, "").trim();
-      const hasDash = cleanRawTitle.includes("–") || cleanRawTitle.includes(" - ");
-      const endsWithBrand = cleanRawTitle.endsWith("| Vam 3D Hentai 4K");
-      const isUnder60 = cleanRawTitle.length <= 60;
+      const endsWithBrand = cleanRawTitle.endsWith("| Vam3D") || cleanRawTitle.endsWith("| Vam 3D");
+      const isGoodLength = cleanRawTitle.length >= 25 && cleanRawTitle.length <= 75;
       const isDuplicateTitle = existingTitleSet.has(cleanRawTitle.toLowerCase().trim());
       const isDuplicateSlug = existingSlugSet.has(slugify(cleanRawTitle));
-      const isExpectedPattern = !hasDash && endsWithBrand && isUnder60 && !isDuplicateTitle && !isDuplicateSlug;
+      const isExpectedPattern = endsWithBrand && isGoodLength && !isDuplicateTitle && !isDuplicateSlug;
 
       let safeTitle = isExpectedPattern
         ? cleanRawTitle
@@ -476,7 +436,7 @@ CHỈ TRẢ VỀ ĐÚNG ĐỊNH DẠNG JSON HỢP LỆ:
 
       let safeSlug = slugify(safeTitle);
 
-      // If safeTitle or safeSlug already exists in DB, find any non-duplicate hot key
+      // If safeTitle or safeSlug already exists in DB, find any non-duplicate concept
       if (existingTitleSet.has(safeTitle.toLowerCase().trim()) || existingSlugSet.has(safeSlug)) {
         const nonDupKey = GALLERY_HOT_KEYS_TITLES.find(k => {
           const t = formatGalleryTitleByHotKey(charText, k);
@@ -487,10 +447,10 @@ CHỈ TRẢ VỀ ĐÚNG ĐỊNH DẠNG JSON HỢP LỆ:
           safeSlug = slugify(safeTitle);
         } else {
           let part = 2;
-          while (existingTitleSet.has(`${charText} Part ${part} hentai 3d | Vam 3D Hentai 4K`.toLowerCase()) || existingSlugSet.has(slugify(`${charText} Part ${part} hentai 3d | Vam 3D Hentai 4K`))) {
+          while (existingTitleSet.has(`${charText} – Bộ Ảnh AI 3D 4K (Phần ${part}) | Vam3D`.toLowerCase()) || existingSlugSet.has(slugify(`${charText}-bo-anh-ai-3d-4k-phan-${part}-vam3d`))) {
             part++;
           }
-          safeTitle = `${charText} Part ${part} hentai 3d | Vam 3D Hentai 4K`;
+          safeTitle = `${charText} – Bộ Ảnh AI 3D 4K (Phần ${part}) | Vam3D`;
           safeSlug = slugify(safeTitle);
         }
       }
@@ -498,7 +458,7 @@ CHỈ TRẢ VỀ ĐÚNG ĐỊNH DẠNG JSON HỢP LỆ:
       return {
         title: safeTitle,
         slug: aiResult.slug && !existingSlugSet.has(aiResult.slug) ? aiResult.slug : safeSlug,
-        hotKeys: Array.isArray(aiResult.hotKeys) && aiResult.hotKeys.length >= 10 ? aiResult.hotKeys : buildDefaultHotKeys(charText, movieName),
+        hotKeys: Array.isArray(aiResult.hotKeys) && aiResult.hotKeys.length >= 8 ? aiResult.hotKeys : buildDefaultHotKeys(charText, movieName),
         description: aiResult.description.replace(/^["']|["']$/g, "").trim(),
       };
     }
@@ -520,10 +480,10 @@ CHỈ TRẢ VỀ ĐÚNG ĐỊNH DẠNG JSON HỢP LỆ:
       fallbackSlug = slugify(fallbackTitle);
     } else {
       let part = 2;
-      while (existingTitleSet.has(`${charText} Part ${part} hentai 3d | Vam 3D Hentai 4K`.toLowerCase()) || existingSlugSet.has(slugify(`${charText} Part ${part} hentai 3d | Vam 3D Hentai 4K`))) {
+      while (existingTitleSet.has(`${charText} – Bộ Ảnh AI 3D 4K (Phần ${part}) | Vam3D`.toLowerCase()) || existingSlugSet.has(slugify(`${charText}-bo-anh-ai-3d-4k-phan-${part}-vam3d`))) {
         part++;
       }
-      fallbackTitle = `${charText} Part ${part} hentai 3d | Vam 3D Hentai 4K`;
+      fallbackTitle = `${charText} – Bộ Ảnh AI 3D 4K (Phần ${part}) | Vam3D`;
       fallbackSlug = slugify(fallbackTitle);
     }
   }

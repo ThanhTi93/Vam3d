@@ -83,10 +83,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const charListStr = charNames.length > 0 ? `nhân vật ${charNames.join(", ")}` : "";
   const movieStr = gallery.movie?.name ? `trong phim ${gallery.movie.name}` : "";
 
-  const rawDescription = gallery.description
-    ? `${gallery.description} Trọn bộ ảnh 3D 18+ ${charListStr} ${movieStr} sắc nét 4K tại Vam3D.`
-    : `Xem trọn bộ ảnh 3D 18+ ${charNames[0] || gallery.name} ${movieStr} gồm ${gallery.imageCount || gallery.images?.length || 0} ảnh sắc nét 4K không che độc quyền tại Vam3D.`;
-  const description = rawDescription.replace(/\s+/g, " ").trim().slice(0, 160);
+  const cleanDbDesc = (gallery.description || "").replace(/\s+/g, " ").trim();
+  const rawDescription = cleanDbDesc.length >= 80
+    ? cleanDbDesc
+    : cleanDbDesc
+      ? `${cleanDbDesc} Trọn bộ ảnh AI 3D ${charListStr} ${movieStr} sắc nét 4K tại Vam3D.`
+      : `Xem trọn bộ ảnh AI 3D ${charNames[0] || gallery.name} ${movieStr} gồm ${gallery.imageCount || gallery.images?.length || 0} ảnh sắc nét 4K độc quyền tại Vam3D.`;
+  const normalizedDesc = rawDescription.replace(/\s+/g, " ").trim();
+  const description =
+    normalizedDesc.length <= 160
+      ? normalizedDesc
+      : `${normalizedDesc.slice(0, 157).replace(/\s+\S*$/, "")}...`;
 
   return {
     title,
