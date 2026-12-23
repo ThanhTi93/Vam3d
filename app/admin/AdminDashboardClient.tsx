@@ -5010,53 +5010,7 @@ function GalleryCard({ g, onSelect, onEdit, onDelete }: any) {
   );
 }
 
-// ─── AI SEO Standard Title Generator Helpers (Diverse Patterns & High SEO Value) ───
-const CHARACTERISTIC_THEMES = [
-  "Nữ Đế Quyến Rũ",
-  "Cosplay Siêu Nóng Bỏng",
-  "Waifu Gợi Cảm Khó Cưỡng",
-  "Nữ Thần Tuyệt Mỹ",
-  "Tạo Hình 18+ Bốc Lửa",
-  "Dáng Chuẩn Không Che",
-  "Vẻ Đẹp Kiêu Sa Khó Cưỡng",
-  "Body Sexy Gợi Cảm",
-  "Thần Thái Đỉnh Cao Mê Hoặc",
-  "Tạo Hình Độc Quyền",
-  "Khung Hình 18+ Cực Phẩm",
-  "Đường Cong Nghẹt Thở",
-  "Trang Phục Xuyên Thấu Táo Bạo",
-  "Khoảnh Khắc Khiêu Gợi",
-  "Bộ Đồ Thiếu Vải Sexy",
-  "Nét Đẹp Tiên Tử Hút Hồn",
-  "Bộ Ảnh Bán Khỏa Thân Nghệ Thuật",
-  "Phong Cách Ngự Tỷ Quyến Rũ",
-  "Bikini Nóng Bỏng Hút Mắt",
-  "Tạo Hình Mê Ly Khó Rời Mắt",
-  "Cực Phẩm 3D Sắc Nét",
-  "Vóc Dáng Đồng Hồ Cát Siêu Chuẩn",
-  "Vẻ Đẹp Động Lòng Người",
-  "Táo Bạo Đầy Mê Hoặc",
-  "Nữ Hoàng Bốc Lửa",
-  "Đường Nét Hoàn Mỹ Không Tỳ Vết",
-  "Bộ Cánh Gợi Cảm Đốt Mắt",
-  "Tạo Dáng Khiêu Khích Đỉnh Cao",
-  "Thân Hình Bốc Lửa Cực Phẩm",
-  "Hút Mắt Từng Góc Nhìn",
-  "Nhan Sắc Tuyệt Thế Đỉnh Cao"
-];
-
-const SEO_SUFFIXES = [
-  "| Ảnh Sex AI 3D 4K Vam3D",
-  "| Kho Ảnh Sex 3D Vam3D Hentai",
-  "| Sex AI Vietsub 4K Vam3D",
-  "| Hentai 3D Trung Quốc Vam 3D",
-  "| Bộ Sưu Tập Ảnh 18+ Vam3D",
-  "| Ảnh AI 3D Không Che Siêu Nét Vam3D",
-  "| Cosplay 18+ Độc Quyền Vam3D",
-  "| Ảnh Sex Vam 3D Mới Nhất",
-  "| Phim & Ảnh Sex 3D Thuyết Minh Vam3D",
-  "| Vam3D Sex AI 4K Full HD"
-];
+// ─── AI SEO Standard Title Generator Helpers ───
 
 function buildStandardGalleryHotKeys(characterNames: string[] = [], movieName: string = ""): string[] {
   const keys: string[] = [];
@@ -5097,12 +5051,13 @@ function buildStandardGalleryDescription(
   title: string,
   characterNames: string[] = [],
   movieName: string = "",
-  hotKeys: string[] = []
+  _hotKeys: string[] = []
 ): string {
-  const charText = characterNames.length > 0 ? characterNames.join(", ") : "";
-  const movieContext = movieName ? ` trong phim ${movieName}` : " hoạt hình 3D Trung Quốc";
+  const cleanSubject =
+    (characterNames.length > 0 ? characterNames.join(", ") : title.replace(/\s*\|\s*Vam\s*3D.*$/i, "")).trim();
+  const movieContext = movieName ? ` (${movieName})` : "";
 
-  return `Xem trọn bộ ảnh sex Vam 3D, ảnh 3D 18+ ${charText || title}${movieContext} cực nét chuẩn 4K không che độc quyền chỉ có tại Vam 3D Hentai. Từng góc ảnh tôn vinh thần thái quyến rũ, đường cong bốc lửa đỉnh cao. Khám phá ngay!`;
+  return `Chiêm ngưỡng bộ ảnh AI 3D 4K ${cleanSubject}${movieContext} sắc nét từng chi tiết, tạo hình cuốn hút độc quyền tại Vam3D.`;
 }
 
 const GALLERY_HOT_KEYS_TITLES = [

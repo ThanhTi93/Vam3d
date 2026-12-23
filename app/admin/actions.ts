@@ -2339,15 +2339,18 @@ export async function generateEpisodeTitleAction(params: {
     const pool = availableHotKeys.length > 0 ? availableHotKeys : EPISODE_HOT_KEYS;
     const shuffled = [...pool].sort(() => 0.5 - Math.random());
 
-    let chosenTitle = formatStandardEpisodeTitle(charText, shuffled[0] || "hentai 3d vietsub");
+    let chosenTitle = formatStandardEpisodeTitle(charText, shuffled[0] || "– Phim Hentai 3D Vietsub 4K");
     let chosenSlug = slugify(chosenTitle);
 
     if (existingTitleSet.has(chosenTitle.toLowerCase().trim()) || existingSlugSet.has(chosenSlug)) {
       let part = 2;
-      while (existingTitleSet.has(`${charText} Part ${part} hentai 3d vietsub | Vam 3D Hentai 4K`.toLowerCase()) || existingSlugSet.has(slugify(`${charText} Part ${part} hentai 3d vietsub | Vam 3D Hentai 4K`))) {
+      while (
+        existingTitleSet.has(`${charText} (Phần ${part}) – Phim Hentai 3D Vietsub 4K | Vam3D`.toLowerCase()) ||
+        existingSlugSet.has(slugify(`${charText} (Phần ${part}) – Phim Hentai 3D Vietsub 4K | Vam3D`))
+      ) {
         part++;
       }
-      chosenTitle = `${charText} Part ${part} hentai 3d vietsub | Vam 3D Hentai 4K`;
+      chosenTitle = `${charText} (Phần ${part}) – Phim Hentai 3D Vietsub 4K | Vam3D`;
       chosenSlug = slugify(chosenTitle);
     }
 

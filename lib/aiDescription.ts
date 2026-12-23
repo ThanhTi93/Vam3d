@@ -59,20 +59,20 @@ export async function generateAiSeoDescription(params: GenerateDescriptionParams
   const charContext = characterNames.length > 0 ? `Nhân vật xuất hiện: ${characterNames.join(", ")}.` : "";
   const movieContext = movieName ? `Thuộc phim/tác phẩm: ${movieName}.` : "";
 
-  const prompt = `Bạn là chuyên gia SEO Copywriter hàng đầu cho website hoạt hình 3D, Hentai 3D Trung Quốc & Ảnh Sex AI Vietsub - Vam3D (Vam 3D).
-Hãy viết một đoạn mô tả (description) cực kỳ cuốn hút, hấp dẫn và tối ưu hóa SEO Google cho bộ sưu tập ảnh AI sau:
+  const prompt = `Bạn là chuyên gia SEO Copywriter cho website Bộ Sưu Tập Ảnh AI 3D 4K - Vam3D (Vam 3D).
+Hãy viết một đoạn mô tả (meta description) tiếng Việt CÓ DẤU tự nhiên, cuốn hút và chuẩn SEO Google cho bộ sưu tập ảnh AI sau:
 
 Tiêu đề bộ sưu tập: "${title.trim()}"
 ${charContext}
 ${movieContext}
 
-🎯 Các từ khóa SEO mục tiêu cần lồng ghép tự nhiên (chọn 2-3 từ phù hợp nhất vào câu văn):
-- "Vam3D", "Vam 3D", "Vam3D Hentai", "Sex AI Vietsub", "Ảnh sex 3D", "Hentai 3D Trung Quốc", "Cosplay 18+", "Phim sex 3D thuyết minh", "Ảnh AI 4K", "Vam Vietsub".
+🎯 Các từ khóa SEO mục tiêu (chọn 2–3 từ phù hợp nhất lồng ghép tự nhiên):
+- "Vam3D", "Vam 3D", "Ảnh AI 3D 4K", "Ảnh 3D 18+", "Ảnh sex AI", "Hentai 3D Trung Quốc", "Không che 4K".
 
 Yêu cầu chất lượng:
-1. Độ dài: 2 đến 3 câu (từ 50 - 80 từ), giọng văn gợi cảm, thu hút, kích thích bấm xem ảnh ngay.
-2. Nhấn mạnh chất lượng 4K / Full HD sắc nét, tạo hình nhân vật đẹp sống động, độc quyền tại Vam3D.
-3. Câu kết chứa Call-To-Action (kêu gọi xem trọn bộ, tải ảnh không watermark).
+1. Độ dài CHUẨN 135 đến 155 ký tự (1–2 câu ngắn gọn để Google không cắt chữ).
+2. Tập trung vào thần thái nhân vật, chất lượng ảnh 4K sắc nét, tạo hình sống động tại Vam3D.
+3. KHÔNG bịa đặt trang phục/bối cảnh cụ thể (bikini, tắm bồn, dạ hội...) và KHÔNG dùng từ "vietsub" hay "thuyết minh" vì đây là bộ sưu tập ảnh.
 4. CHỈ TRẢ VỀ DUY NHẤT ĐOẠN VĂN BẢN MÔ TẢ (không thêm tiêu đề, không bọc dấu ngoặc kép, không giải thích).`;
 
   // 1. Try Google Gemini API
