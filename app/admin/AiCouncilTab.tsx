@@ -36,7 +36,7 @@ import {
   type AiCouncilSession,
   type AiKnowledgeItem,
   type InternalWebsiteSnapshot,
-} from "@/lib/aiCouncil";
+} from "@/lib/aiCouncilTypes";
 import {
   getAiCouncilDashboardDataAction,
   runAiCouncilSessionAction,
