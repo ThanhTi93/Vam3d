@@ -268,39 +268,6 @@ export interface GalleryGeminiResult {
   description: string;
 }
 
-export const GALLERY_SEO_STYLES = [
-  "Bikini 2 Mảnh Siêu Nhỏ & Đồ Bơi Bãi Biển – Đường cong rực lửa thiêu đốt ánh nhìn",
-  "Nữ Hoàng / Nữ Đế Quyền Uy Tối Thượng – Thần thái kiêu sa, vương giả và ma mị xuất trần",
-  "Đồ Ngủ Ren Mỏng Xuyên Thấu & Nội Y Phòng Ngủ – Khoảnh khắc riêng tư quyến rũ chết người",
-  "Cận Cảnh Nghệ Thuật 3D Siêu Thực (Macro Body Focus) – Tôn vinh từng centimet da thịt và số đo 3 vòng",
-  "Tắm Suối & Onsen Tiên Cảnh Ướt Át – Làn nước trong vắt bám chặt thân hình gợi cảm mê hoặc",
-  "Chiến Y Bó Sát & Bodysuit Cơ Thể – Nữ chiến binh kiêu hùng với thân hình đồng hồ cát nghẹt thở",
-  "Cosplay Hầu Gái Sexy (French Maid) – Tạp dề ren ngắn khiêu khích, phục vụ tận tình đầy kích thích",
-  "Thỏ Ngọc Bunny Girl Gợi Tình – Trang phục da bóng latex, tất lưới đen và tai thỏ bốc lửa",
-  "Y Tá & Bác Sĩ Quyến Rũ (Sexy Nurse) – Váy ngắn xẻ ngực sâu, chăm sóc đặc biệt ngọt ngào",
-  "Nữ Sinh Học Đường & Đồng Phục JK – Áo trắng váy xếp ly siêu ngắn, nét ngây thơ kết hợp thân hình bốc lửa",
-  "Sườn Xám (Cheongsam) Cách Điệu Xẻ Cao – Lụa ôm sát khoe trọn vòng eo con kiến và cặp chân dài miên man",
-  "Ác Quỷ Succubus & Ma Nữ Hút Hồn – Sừng quỷ, cánh dơi và đôi mắt tím thôi miên trong đêm tối",
-  "Thiên Thần Sa Ngã & Đôi Cánh Lông Vũ – Vẻ đẹp thánh thiện thuần khiết nhưng cám dỗ tột cùng",
-  "Váy Cưới Cô Dâu Gợi Cảm (Sexy Bride) – Voan trắng mỏng manh, đêm tân hôn nồng nàn say đắm",
-  "Cửu Vỹ Thiên Hồ (Hồ Ly 9 Đuôi) – Mị lực ma mị vô song, 9 đuôi bồng bềnh quấn quýt đắm say",
-  "Nữ Thư Ký & Nữ Tổng Tài Công Sở (Office Lady) – Sơ mi trắng bung cúc, chân váy bút chì ôm sát gợi cảm",
-  "Gyaru & Làn Da Nâu Rám Nắng (Sun-kissed Skin) – Phong cách da nâu hoang dã, săn chắc đầy năng lượng",
-  "Gothic Lolita Bí Ẩn & Quý Tộc Ma Cà Rồng – Đầm đen ren huyền bí, nét ma mị quý phái hút hồn",
-  "Gym & Yoga Thể Thao Năng Động (Fitness Girl) – Đồ tập ôm sát từng múi cơ, mồ hôi lấp lánh gợi tình",
-  "Điệp Viên & Sát Thủ Bóng Đêm (Femme Fatale) – Đồ da đen tuyền ôm sát, ánh mắt sắc lạnh và thân hình bốc lửa",
-  "Cổ Trang Tiên Hiệp & Kiếm Hiệp Xuất Trần – Y phục lụa cổ phong bay bổng, tiên nữ giáng trần tuyệt mỹ",
-  "Nữ Thần Ai Cập / Ba Tư Huyền Bí – Y phục dát vàng lấp lánh, vũ điệu lắc hông nửa kín nửa hở mê hoặc",
-  "Đầm Dạ Hội Dạ Tiệc Xẻ Lưng Trần – Xương quai xanh quyến rũ, rãnh ngực sâu thẳm kiêu sa lộng lẫy",
-  "Ướt Mưa & Áo Sơ Mi Ướt Sũng (Wet Look) – Cơn mưa rào bất chợt làm áo mỏng dính sát vào từng đường cong",
-  "Cyberpunk & Nữ Người Máy Neon (Android Waifu) – Vi mạch phát sáng, vẻ đẹp công nghệ sắc lạnh cắt xẻ táo bạo",
-  "Võ Quán & Nữ Hiệp Gợi Cảm (Martial Arts Girl) – Đòn thế uyển chuyển, cặp đùi mật ong săn chắc quyến rũ",
-  "Tắm Bồn Sủi Bọt & Rượu Vang Lãng Mạn – Bọt xà phòng trắng muốt che hờ hững đường cong nghẹt thở",
-  "Nữ Cướp Biển & Thuyền Trưởng Ngạo Nghễ – Áo corset thắt eo con kiến, mũ lông vũ kiêu hãnh phong trần",
-  "Nữ Thần Hy Lạp / La Mã Cổ Đại (Aphrodite) – Váy voan trắng thắt đai vàng, vẻ đẹp nữ thần tình yêu bất tử",
-  "18+ Táo Bạo Không Che (Uncensored Hardcore Art) – Phá vỡ mọi giới hạn, phô diễn trọn vẹn nét đẹp gợi cảm không che"
-];
-
 export const GALLERY_HOT_KEYS_TITLES = [
   "Tuyệt Tác Ảnh AI 3D 4K",
   "Thần Thái Kiêu Sa – Ảnh 3D 4K",
@@ -327,31 +294,28 @@ export function formatGalleryTitleByHotKey(charText: string, hotKey: string): st
 }
 
 export const EPISODE_HOT_KEYS = [
-  "hentai 3d",
-  "hentai 3d vietsub",
-  "hentai 3d vietsub 4k",
-  "phim sex 3d vietsub",
-  "phim sex 3d 4k",
-  "hentai 3d thuyet minh",
-  "hoat hinh 3d 18+",
-  "hentai 3d khong che",
-  "phim hentai 3d",
-  "sex 3d khong che",
-  "hentai 3d vietsub full hd",
-  "video hentai 3d khong che",
-  "hentai 3d trung quoc",
-  "phim sex 3d",
-  "hentai 3d cuc net",
+  "– Phim Sex AI 3D Vietsub 4K",
+  "– Phim Hentai 3D Vietsub 4K",
+  "– Phim Sex 3D Thuyết Minh 4K",
+  "– Hoạt Hình 3D 18+ Không Che",
+  "– Phim Sex AI 4K Sắc Nét",
+  "– Hentai 3D Trung Quốc Vietsub",
+  "– Phim Sex 3D Vietsub Full HD",
+  "– Phim Hentai 3D Không Che 4K",
+  "– Hoạt Hình 3D Trung Quốc 18+",
+  "– Phim Sex AI 3D Không Che",
+  "– Phim 3D 18+ Vietsub Siêu Nét",
+  "– Tuyệt Tác Hentai 3D 4K",
 ];
 
 export function formatStandardEpisodeTitle(charText: string, hotKey: string): string {
   const cleanChar = (charText || "").trim();
-  const cleanKey = (hotKey || "hentai 3d vietsub").trim();
+  const cleanKey = (hotKey || "– Phim Hentai 3D Vietsub 4K").trim();
 
   if (cleanChar) {
-    return `${cleanChar} ${cleanKey} | Vam 3D Hentai 4K`;
+    return `${cleanChar} ${cleanKey} | Vam3D`;
   }
-  return `${cleanKey} | Vam 3D Hentai 4K`;
+  return `${cleanKey.replace(/^–\s*/, "")} | Vam3D`;
 }
 
 /**
@@ -531,71 +495,29 @@ CHỈ TRẢ VỀ ĐÚNG ĐỊNH DẠNG JSON HỢP LỆ:
 }
 
 function buildDefaultHotKeys(charText: string, movieName?: string): string[] {
-  return [
-    // 1. Hot keys theo dạng [Tên Nhân Vật] + [Hot Key] (Chuẩn hành vi tìm kiếm)
-    `${charText}`,
-    `${charText} 3D`,
-    `${charText} 18+`,
-    `${charText} 4K`,
-    `${charText} không che`,
-    `${charText} ảnh 3d 18+`,
-    `${charText} ảnh sex 3d`,
-    `${charText} ảnh hentai 3d`,
-    `${charText} sex 3d`,
-    `${charText} hentai 3d`,
-    `${charText} hentai 3d trung quoc`,
-    `${charText} hoat hinh 3d 18+`,
-    `${charText} vam 3d`,
-    `${charText} cosplay 18+`,
-    `${charText} bikini`,
-    `${charText} gợi cảm`,
-    `${charText} waifu`,
-    `${charText} phòng ngủ`,
-    `${charText} bung cúc`,
-    `${charText} đồ ren`,
-    `${charText} lộ nội y`,
-    ...(movieName ? [`${charText} ${movieName}`, `${charText} ${movieName} 3D`] : []),
+  const cleanChar = (charText || "").trim();
+  const cleanMovie = (movieName || "").trim();
 
-    // 2. Hot keys ngách ảnh và thể loại
-    "anh 3d 18+",
-    "anh sex 3d",
-    "anh hentai 3d",
-    "anh 3d khong che",
-    "anh cosplay 3d 18+",
-    "bo suu tap anh 3d 18+",
-    "anh sex vam 3d",
-    "anh 18+ 3d",
-    "vam 3d hentai",
-    "vam 3d hentai 4k",
-    "sex vam 3d",
-    "hentai 3d trung quoc",
-    "hhtq 3d",
-    "anh ai 18+",
-    "cosplay ai 3d",
-    "vam3d",
-    "4K",
-    "không che",
-    "cực nét 4K",
-    ...(movieName ? [`${movieName}`, `${movieName} 3D`] : []),
-    "Cosplay 18+",
-    "Ảnh Sex AI 3D",
-    "Sex AI Vietsub",
-    "Ảnh Sex 3D",
-    "Hentai 3D Trung Quốc",
-    "Waifu 3D gợi cảm",
-    "Donghua 18+",
-    "Mỹ nhân 3D bốc lửa",
-    "Ảnh 4K siêu nét",
-    "Không che siêu nét",
-    "Cosplay anime 3D",
-    "Nữ đế kiêu sa",
-    "Đường cong nghẹt thở",
-    "Nội y phòng ngủ",
-    "Kho ảnh AI 18+",
-    "Ảnh nude 3D nghệ thuật",
-    "Waifu không che",
-    "Album ảnh sex 3D",
-    "Vam3D",
-    "Vam3D 4K",
-  ];
+  return Array.from(
+    new Set([
+      ...(cleanChar
+        ? [
+            cleanChar,
+            `${cleanChar} 3D`,
+            `${cleanChar} ảnh AI 3D 4K`,
+            `${cleanChar} ảnh 3D 18+`,
+            `${cleanChar} ảnh sex AI`,
+            `${cleanChar} không che`,
+            ...(cleanMovie ? [`${cleanChar} ${cleanMovie}`] : []),
+          ]
+        : []),
+      ...(cleanMovie ? [cleanMovie, `${cleanMovie} 3D`] : []),
+      "Ảnh AI 3D 4K",
+      "Ảnh 3D 18+",
+      "Ảnh Sex AI",
+      "Hentai 3D Trung Quốc",
+      "Vam3D",
+      "Vam 3D",
+    ])
+  );
 }

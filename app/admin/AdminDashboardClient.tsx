@@ -2145,31 +2145,28 @@ function CategoriesTab({ categories, search, setSearch, isPending, startTransiti
 // EPISODES TAB
 // ═══════════════════════════════════════════════════════════════════════
 const EPISODE_HOT_KEYS = [
-  "hentai 3d",
-  "hentai 3d vietsub",
-  "hentai 3d vietsub 4k",
-  "phim sex 3d vietsub",
-  "phim sex 3d 4k",
-  "hentai 3d thuyet minh",
-  "hoat hinh 3d 18+",
-  "hentai 3d khong che",
-  "phim hentai 3d",
-  "sex 3d khong che",
-  "hentai 3d vietsub full hd",
-  "video hentai 3d khong che",
-  "hentai 3d trung quoc",
-  "phim sex 3d",
-  "hentai 3d cuc net",
+  "– Phim Sex AI 3D Vietsub 4K",
+  "– Phim Hentai 3D Vietsub 4K",
+  "– Phim Sex 3D Thuyết Minh 4K",
+  "– Hoạt Hình 3D 18+ Không Che",
+  "– Phim Sex AI 4K Sắc Nét",
+  "– Hentai 3D Trung Quốc Vietsub",
+  "– Phim Sex 3D Vietsub Full HD",
+  "– Phim Hentai 3D Không Che 4K",
+  "– Hoạt Hình 3D Trung Quốc 18+",
+  "– Phim Sex AI 3D Không Che",
+  "– Phim 3D 18+ Vietsub Siêu Nét",
+  "– Tuyệt Tác Hentai 3D 4K",
 ];
 
 function formatStandardEpisodeTitle(charText: string, hotKey: string): string {
   const cleanChar = (charText || "").trim();
-  const cleanKey = (hotKey || "hentai 3d vietsub").trim();
+  const cleanKey = (hotKey || "– Phim Hentai 3D Vietsub 4K").trim();
 
   if (cleanChar) {
-    return `${cleanChar} ${cleanKey} | Vam 3D Hentai 4K`;
+    return `${cleanChar} ${cleanKey} | Vam3D`;
   }
-  return `${cleanKey} | Vam 3D Hentai 4K`;
+  return `${cleanKey.replace(/^–\s*/, "")} | Vam3D`;
 }
 
 function buildStandardEpisodeTitle(
@@ -5063,65 +5060,35 @@ const SEO_SUFFIXES = [
 
 function buildStandardGalleryHotKeys(characterNames: string[] = [], movieName: string = ""): string[] {
   const keys: string[] = [];
+  const cleanMovie = (movieName || "").trim();
 
-  // 1. Hot keys theo dạng [Tên Nhân Vật] + [Hot Key] (Chuẩn hành vi tìm kiếm Google)
-  characterNames.forEach((char) => {
+  characterNames.forEach((rawChar) => {
+    const char = (rawChar || "").trim();
+    if (!char) return;
     keys.push(char);
     keys.push(`${char} 3D`);
-    keys.push(`${char} 18+`);
-    keys.push(`${char} 4K`);
+    keys.push(`${char} ảnh AI 3D 4K`);
+    keys.push(`${char} ảnh 3D 18+`);
+    keys.push(`${char} ảnh sex AI`);
     keys.push(`${char} không che`);
-    keys.push(`${char} ảnh 3d 18+`);
-    keys.push(`${char} ảnh sex 3d`);
-    keys.push(`${char} ảnh hentai 3d`);
-    keys.push(`${char} sex 3d`);
-    keys.push(`${char} hentai 3d`);
-    keys.push(`${char} hentai 3d trung quoc`);
-    keys.push(`${char} hoat hinh 3d 18+`);
-    keys.push(`${char} vam 3d`);
-    keys.push(`${char} cosplay 18+`);
-    keys.push(`${char} bikini`);
-    keys.push(`${char} gợi cảm`);
-    keys.push(`${char} waifu`);
-    keys.push(`${char} phòng ngủ`);
-    keys.push(`${char} bung cúc`);
-    keys.push(`${char} đồ ren`);
-    keys.push(`${char} lộ nội y`);
+    if (cleanMovie) {
+      keys.push(`${char} ${cleanMovie}`);
+    }
   });
 
-  if (movieName) {
-    keys.push(movieName);
-    keys.push(`hentai ${movieName}`);
-    keys.push(`sex ${movieName}`);
-    keys.push(`anh 3d ${movieName}`);
+  if (cleanMovie) {
+    keys.push(cleanMovie);
+    keys.push(`${cleanMovie} 3D`);
   }
 
-  // 2. Danh sách Hot Key ngách và hệ thống
-  const genericKeys = [
-    "anh 3d 18+",
-    "anh sex 3d",
-    "anh hentai 3d",
-    "anh 3d khong che",
-    "anh cosplay 3d 18+",
-    "bo suu tap anh 3d 18+",
-    "anh sex vam 3d",
-    "anh 18+ 3d",
-    "vam 3d hentai",
-    "vam 3d hentai 4k",
-    "sex vam 3d",
-    "hentai 3d trung quoc",
-    "hhtq 3d",
-    "anh ai 18+",
-    "cosplay ai 3d",
-    "vam3d",
-    "4K",
-    "không che",
-    "cực nét 4K",
-    "anh 3d cuc net",
-    "anh nude 3d",
-    "anh sex 3d trung quoc",
-  ];
-  genericKeys.forEach(k => keys.push(k));
+  keys.push(
+    "Ảnh AI 3D 4K",
+    "Ảnh 3D 18+",
+    "Ảnh Sex AI",
+    "Hentai 3D Trung Quốc",
+    "Vam3D",
+    "Vam 3D"
+  );
 
   return Array.from(new Set(keys));
 }
@@ -5139,40 +5106,28 @@ function buildStandardGalleryDescription(
 }
 
 const GALLERY_HOT_KEYS_TITLES = [
-  "hentai 3d",
-  "hentai 3d trung quoc",
-  "anh 3d 18+",
-  "anh sex 3d",
-  "anh 3d khong che",
-  "anh hentai 3d",
-  "cosplay 3d 18+",
-  "sex 3d khong che",
-  "hoat hinh 3d 18+",
-  "phim hentai 3d",
-  "vam 3d hentai",
-  "hentai 3d vietsub",
-  "anh nude 3d",
-  "anh 3d 18+ 4k",
-  "anh sex 3d trung quoc",
-  "bo suu tap anh 3d 18+",
-  "khong che 4k",
-  "anh 3d cuc net",
-  "anh cosplay 3d 18+",
-  "vam 3d khong che",
-  "sex 3d",
-  "phim sex 3d",
-  "hentai 3d khong che",
-  "anh sex vam 3d",
+  "Tuyệt Tác Ảnh AI 3D 4K",
+  "Thần Thái Kiêu Sa – Ảnh 3D 4K",
+  "Tạo Hình 3D Siêu Thực 4K",
+  "Nét Đẹp Quyến Rũ – Ảnh AI 4K",
+  "Bộ Ảnh 3D 18+ Sắc Nét 4K",
+  "Khoảnh Khắc Mê Hoặc – Ảnh AI 3D",
+  "Phong Cách Điện Ảnh – Ảnh 3D 4K",
+  "Cận Cảnh Sắc Nét – Ảnh AI 3D",
+  "Tạo Hình Nguyên Tác – Ảnh 3D 4K",
+  "Bộ Sưu Tập Ảnh Sex AI 4K",
+  "Vẻ Đẹp Xuất Trần – Ảnh AI 3D",
+  "Tuyển Chọn Ảnh 3D Không Che 4K",
 ];
 
 function formatGalleryTitle(charText: string, hotKey: string): string {
   const cleanChar = (charText || "").trim();
-  const cleanKey = (hotKey || "hentai 3d").trim();
+  const cleanKey = (hotKey || "Bộ Ảnh AI 3D 4K").trim();
 
   if (cleanChar) {
-    return `${cleanChar} ${cleanKey} | Vam 3D Hentai 4K`;
+    return `${cleanChar} ${cleanKey} | Vam3D`;
   }
-  return `${cleanKey} | Vam 3D Hentai 4K`;
+  return `${cleanKey} | Vam3D`;
 }
 
 function buildStandardGalleryTitle(
