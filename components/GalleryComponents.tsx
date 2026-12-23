@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, X, ChevronLeft, ChevronRight, Award, Crown, Zap, Check, Sparkles } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
-import { getBunnyImageUrl, slugify } from "@/lib/utils";
+import { getBunnyImageUrl, getGalleryCoverThumbUrl, slugify } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
@@ -38,7 +38,9 @@ export function HomeGalleryCard({
   const activeImage = g.images && g.images.length > 0 ? g.images[currentIdx] : null;
   const imageUrl = activeImage?.imgUrl || "";
   const resolvedSrc = imageUrl
-    ? getBunnyImageUrl(imageUrl, fallbackToDisplay ? "display" : "thumb")
+    ? currentIdx === 0 && !fallbackToDisplay
+      ? getGalleryCoverThumbUrl(imageUrl)
+      : getBunnyImageUrl(imageUrl, "display")
     : "";
   const gallerySlug = g.slug || g.id?.toString();
   const galleryUrl = `/gallery/${encodeURIComponent(gallerySlug)}`;

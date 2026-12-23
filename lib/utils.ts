@@ -53,18 +53,35 @@ export function getBunnyImageUrl(
     }
   }
 
-  // For movie posters (/movies/...), episode banners (/banners/...), and AI gallery covers (/ai_galleries/...) on R2:
-  // When requesting 'thumb' (mobile & card display), serve the pre-generated .thumb.webp on Cloudflare R2
+  // For movie posters (/movies/...) and episode banners (/banners/...) on R2:
+  // When requesting 'thumb' (mobile & card display), serve the pre-generated .thumb.webp (~15-28 KiB, 520px) on Cloudflare R2
   if (
     type === 'thumb' &&
     !processedUrl.endsWith('.thumb.webp') &&
-    /\/(movies|banners|ai_galleries)\/[^?#]+\.(webp|png|jpe?g)$/i.test(processedUrl)
+    /\/(movies|banners)\/[^/?#]+\.(webp|png|jpe?g)$/i.test(processedUrl)
   ) {
     return processedUrl.replace(/\.(webp|png|jpe?g)$/i, '.thumb.webp');
   }
 
   // Fallback to processed URL
   return processedUrl;
+}
+
+/**
+ * Serves the pre-generated 420px .thumb.webp for AI gallery cover images (first image) on cards.
+ * Never used for interior gallery images (#2..#N) which only exist at original resolution on R2.
+ */
+export function getGalleryCoverThumbUrl(url: string | null | undefined): string {
+  const resolved = getBunnyImageUrl(url, 'display');
+  if (
+    !resolved.endsWith('.thumb.webp') &&
+    !resolved.endsWith('/thumb.webp') &&
+    !resolved.endsWith('/display.webp') &&
+    /\/ai_galleries\/[^?#]+\.(webp|png|jpe?g)$/i.test(resolved)
+  ) {
+    return resolved.replace(/\.(webp|png|jpe?g)$/i, '.thumb.webp');
+  }
+  return resolved;
 }
 
 export const getR2ImageUrl = getBunnyImageUrl;
