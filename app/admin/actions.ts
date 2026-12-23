@@ -5545,3 +5545,72 @@ export async function fetchGscDashboardAction(days: number = 28) {
     return { success: false, error: error?.message || "Lỗi tải dữ liệu GSC" };
   }
 }
+
+// ─── AI Gemini Model Selection & Daily Quota Tracker ────────────────────────
+
+export async function getGeminiSettingsAction(includeLiveList: boolean = true) {
+  try {
+    await verifyAdmin();
+    const {
+      isGeminiConfigured,
+      getGeminiModelConfig,
+      getGeminiDailyUsage,
+      fetchAvailableGeminiModels,
+      DEFAULT_GEMINI_MODELS,
+    } = await import("@/lib/gemini");
+
+    const configured = isGeminiConfigured();
+    const [config, usage, models] = await Promise.all([
+      getGeminiModelConfig(true),
+      getGeminiDailyUsage(),
+      includeLiveList ? fetchAvailableGeminiModels() : Promise.resolve(DEFAULT_GEMINI_MODELS),
+    ]);
+
+    return {
+      success: true,
+      configured,
+      config,
+      usage,
+      models,
+    };
+  } catch (error: any) {
+    return { success: false, error: error?.message || "Lỗi tải cấu hình AI Gemini" };
+  }
+}
+
+export async function saveGeminiSettingsAction(input: {
+  selectedModel: string;
+  dailyLimits: Record<string, number>;
+}) {
+  try {
+    await verifyAdmin();
+    const { saveGeminiModelConfig } = await import("@/lib/gemini");
+    const saved = await saveGeminiModelConfig(input);
+    return { success: true, config: saved };
+  } catch (error: any) {
+    return { success: false, error: error?.message || "Lỗi lưu cấu hình AI Gemini" };
+  }
+}
+
+export async function testGeminiModelAction(model: string) {
+  try {
+    await verifyAdmin();
+    const { testGeminiModel, getGeminiDailyUsage } = await import("@/lib/gemini");
+    const result = await testGeminiModel(model);
+    const usage = await getGeminiDailyUsage();
+    return { success: true, result, usage };
+  } catch (error: any) {
+    return { success: false, error: error?.message || "Lỗi kiểm tra model AI" };
+  }
+}
+
+export async function resetGeminiUsageAction() {
+  try {
+    await verifyAdmin();
+    const { resetGeminiDailyUsage } = await import("@/lib/gemini");
+    const usage = await resetGeminiDailyUsage();
+    return { success: true, usage };
+  } catch (error: any) {
+    return { success: false, error: error?.message || "Lỗi reset bộ đếm lượt dùng AI" };
+  }
+}

@@ -54,9 +54,10 @@ import { getCultivationRealm } from "@/lib/cultivation";
 import StrategyTab from "./StrategyTab";
 import AiCouncilTab from "./AiCouncilTab";
 import SeoIndexingTab from "./SeoIndexingTab";
+import SettingsTab from "./SettingsTab";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
-type AdminTab = "overview" | "ai_council" | "strategy" | "seo_indexing" | "movies" | "categories" | "episodes" | "actors" | "characters" | "plans" | "features" | "packages" | "authors" | "accounts" | "galleries" | "collections";
+type AdminTab = "overview" | "ai_council" | "strategy" | "seo_indexing" | "settings" | "movies" | "categories" | "episodes" | "actors" | "characters" | "plans" | "features" | "packages" | "authors" | "accounts" | "galleries" | "collections";
 
 // ─── Notification toast ─────────────────────────────────────────────────────
 function useToast() {
@@ -257,6 +258,7 @@ export default function AdminDashboardClient({ initialData }: AdminDashboardClie
       ],
     },
     { id: "accounts", label: "Tài Khoản", icon: <Shield className="w-4 h-4" />, count: accounts.length },
+    { id: "settings", label: "Cài Đặt", icon: <Settings className="w-4 h-4 text-orange-400" /> },
   ];
 
   return (
@@ -527,6 +529,11 @@ export default function AdminDashboardClient({ initialData }: AdminDashboardClie
           {/* ═══ SEO INDEXING MANAGER ═══════════════════════════════════════ */}
           {tab === "seo_indexing" && (
             <SeoIndexingTab showToast={show} />
+          )}
+
+          {/* ═══ SYSTEM & AI SETTINGS ═══════════════════════════════════════ */}
+          {tab === "settings" && (
+            <SettingsTab showToast={show} />
           )}
 
           {/* ═══ MOVIES ══════════════════════════════════════════════════════ */}
