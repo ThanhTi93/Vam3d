@@ -92,7 +92,13 @@ export async function callGeminiText(options: GeminiRequestOptions): Promise<str
       }
 
       const data = await response.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      // Skip Gemini thinking parts (`part.thought === true`) and take the actual output text
+      const outputParts = parts.filter((p: any) => !p?.thought && typeof p?.text === "string");
+      const text = (outputParts.length > 0 ? outputParts : parts)
+        .map((p: any) => p?.text || "")
+        .join("")
+        .trim();
       if (text) {
         return text;
       }

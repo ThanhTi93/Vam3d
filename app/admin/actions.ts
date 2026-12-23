@@ -2151,25 +2151,151 @@ export async function generateGalleryGeminiAiAction(params: {
   if (!db) throw new Error("Database not available");
 
   try {
-    // 1. Fetch ALL existing gallery titles and slugs from Database!
-    const dbGalleries = await db.select({
-      name: schema.aiGalleries.name,
-      slug: schema.aiGalleries.slug,
-    }).from(schema.aiGalleries);
+    const cleanCharNames = (params.characterNames || []).map((c) => c.trim()).filter(Boolean);
+    const primaryChar = cleanCharNames[0] || "";
 
-    const allExistingTitles = Array.from(new Set([
-      ...dbGalleries.map(g => (g.name || "").trim()).filter(Boolean),
-      ...(params.existingTitles || [])
-    ]));
+    // 1. Lookup linked Character & Movie info in DB (so AI knows exact lore, movie & alternate names)
+    let resolvedMovieName = (params.movieName || "").trim();
+    let characterContext = "";
+    let movieContext = "";
+    let matchedCharIds: number[] = [];
+    let matchedMovieId: number | null = null;
 
-    const allExistingSlugs = Array.from(new Set(
-      dbGalleries.map(g => (g.slug || "").trim()).filter(Boolean)
-    ));
+    if (primaryChar) {
+      const charRows = await db.query.characters.findMany({
+        where: (c, { or, ilike }) =>
+          or(...cleanCharNames.map((name) => ilike(c.name, name))),
+        with: {
+          movie: { columns: { id: true, name: true, description: true } },
+        },
+        limit: 5,
+      });
+
+      matchedCharIds = charRows.map((c) => c.id);
+      const firstChar = charRows[0];
+      if (firstChar) {
+        if (!resolvedMovieName && firstChar.movie?.name) {
+          resolvedMovieName = firstChar.movie.name;
+        }
+        if (firstChar.movie?.id) {
+          matchedMovieId = firstChar.movie.id;
+        }
+        const altNames = [firstChar.nameEn, firstChar.nameZh].filter(Boolean).join(" / ");
+        characterContext = [
+          firstChar.description ? firstChar.description.slice(0, 260) : "",
+          altNames ? `Tên khác: ${altNames}` : "",
+        ]
+          .filter(Boolean)
+          .join(" | ");
+        if (firstChar.movie?.description) {
+          movieContext = firstChar.movie.description.slice(0, 220);
+        }
+      }
+    }
+
+    if (!matchedMovieId && resolvedMovieName) {
+      const movieRow = await db.query.movies.findFirst({
+        where: (m, { ilike }) => ilike(m.name, resolvedMovieName),
+        columns: { id: true, name: true, description: true },
+      });
+      if (movieRow) {
+        matchedMovieId = movieRow.id;
+        resolvedMovieName = movieRow.name;
+        if (!movieContext && movieRow.description) {
+          movieContext = movieRow.description.slice(0, 220);
+        }
+      }
+    }
+
+    // 2. Fetch existing galleries & episodes for duplicate avoidance (prioritize SAME character & movie!)
+    const dbGalleries = await db
+      .select({
+        id: schema.aiGalleries.id,
+        name: schema.aiGalleries.name,
+        slug: schema.aiGalleries.slug,
+        description: schema.aiGalleries.description,
+        idMovie: schema.aiGalleries.idMovie,
+      })
+      .from(schema.aiGalleries);
+
+    const allExistingTitles = Array.from(
+      new Set([
+        ...dbGalleries.map((g) => (g.name || "").trim()).filter(Boolean),
+        ...(params.existingTitles || []),
+      ]),
+    );
+    const allExistingSlugs = Array.from(
+      new Set(dbGalleries.map((g) => (g.slug || "").trim()).filter(Boolean)),
+    );
+
+    // Filter galleries belonging specifically to this character or movie so Gemini sees EXACT existing angles
+    const charLowerList = cleanCharNames.map((c) => c.toLowerCase());
+    const movieLower = resolvedMovieName.toLowerCase();
+    const relatedGalleries = dbGalleries.filter((g) => {
+      const n = (g.name || "").toLowerCase();
+      const matchChar = charLowerList.some((c) => c && n.includes(c));
+      const matchMovie =
+        (matchedMovieId && g.idMovie === matchedMovieId) ||
+        (movieLower && n.includes(movieLower));
+      return matchChar || matchMovie;
+    });
+
+    const relatedExistingTitles = relatedGalleries
+      .map((g) => (g.name || "").trim())
+      .filter(Boolean)
+      .slice(0, 30);
+    const relatedExistingDescriptions = relatedGalleries
+      .map((g) => (g.description || "").trim())
+      .filter(Boolean)
+      .slice(0, 10);
+
+    // Also pull existing episode titles of this movie/character for internal context
+    let relatedEpisodeTitles: string[] = [];
+    if (matchedMovieId) {
+      const eps = await db
+        .select({ name: schema.episodes.name })
+        .from(schema.episodes)
+        .where(eq(schema.episodes.idMovie, matchedMovieId))
+        .limit(15);
+      relatedEpisodeTitles = eps.map((e) => (e.name || "").trim()).filter(Boolean);
+    }
+
+    // 3. Pull live hot keywords from GSC if connected (filter relevant to character/movie/gallery niche)
+    let gscHotKeywords: string[] = [];
+    try {
+      const { fetchGscDashboardData } = await import("@/lib/seo/gsc-client");
+      const gsc = await fetchGscDashboardData(28);
+      if (gsc.connected && !gsc.error && gsc.topQueries.length > 0) {
+        const relevant = gsc.topQueries.filter((q) => {
+          const ql = q.query.toLowerCase();
+          return (
+            charLowerList.some((c) => c && ql.includes(c)) ||
+            (movieLower && ql.includes(movieLower)) ||
+            ql.includes("ảnh") ||
+            ql.includes("anh ") ||
+            ql.includes("3d") ||
+            ql.includes("ai")
+          );
+        });
+        gscHotKeywords = (relevant.length > 0 ? relevant : gsc.topQueries)
+          .slice(0, 12)
+          .map((q) => `${q.query} (top ${q.position}, ${q.impressions} imp)`);
+      }
+    } catch {
+      // Optional GSC enrichment; ignore if not connected
+    }
 
     const result = await generateGalleryGeminiAi({
       ...params,
+      movieName: resolvedMovieName || params.movieName,
+      characterContext,
+      movieContext,
       existingTitles: allExistingTitles,
       existingSlugs: allExistingSlugs,
+      relatedExistingTitles,
+      relatedExistingDescriptions,
+      relatedEpisodeTitles,
+      gscHotKeywords,
     });
     return { success: true, data: result };
   } catch (error: any) {

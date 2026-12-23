@@ -23,15 +23,22 @@ export function generateAlgorithmicSeoDescription({
   characterNames = [],
   movieName,
 }: GenerateDescriptionParams): string {
-  const cleanTitle = title.trim();
+  // Strip trailing brand / format suffix (e.g. "– Ảnh AI 3D 4K | Vam3D") so fallback copy never repeats them
+  const cleanSubject = title
+    .replace(/\s*\|\s*Vam\s*3D.*$/i, "")
+    .replace(/\s*[–—-]\s*(?:Bộ\s*)?(?:Ảnh|Cosplay|Kho Ảnh)[^|]*$/i, "")
+    .trim() || title.trim();
   const charListStr = characterNames.length > 0 ? characterNames.join(", ") : "";
+  const hasCharInSubject =
+    charListStr && cleanSubject.toLowerCase().includes(characterNames[0].toLowerCase());
+  const charSuffix = !hasCharInSubject && charListStr ? ` – nhân vật ${charListStr}` : "";
 
   const openers = [
-    `Chiêm ngưỡng bộ ảnh AI 3D 4K ${cleanTitle}${movieName ? ` (${movieName})` : ""} sắc nét từng chi tiết, tạo hình cuốn hút độc quyền tại Vam3D.`,
-    `Tuyển tập ảnh 3D 18+ ${cleanTitle}${movieName ? ` trong ${movieName}` : ""} chuẩn 4K không che với ánh sáng điện ảnh chân thực tại Vam3D.`,
-    `Khám phá kho ảnh AI 3D ${cleanTitle}${charListStr ? ` – nhân vật ${charListStr}` : ""} độ phân giải 4K siêu nét, xem mượt trên mobile tại Vam3D.`,
-    `Ngắm trọn bộ sưu tập ảnh AI 3D ${cleanTitle}${movieName ? ` từ ${movieName}` : ""} mang phong cách quyến rũ, sắc sảo chuẩn 4K trên Vam3D.`,
-    `Bộ sưu tập ảnh 3D 4K ${cleanTitle}${charListStr ? ` tôn vinh thần thái kiêu sa của ${charListStr}` : ""}, cập nhật mới nhất miễn phí tại Vam3D.`,
+    `Chiêm ngưỡng bộ ảnh AI 3D 4K ${cleanSubject}${movieName ? ` (${movieName})` : ""} sắc nét từng chi tiết, tạo hình cuốn hút độc quyền tại Vam3D.`,
+    `Tuyển tập ảnh 3D 18+ ${cleanSubject}${movieName ? ` trong ${movieName}` : ""} chuẩn 4K không che với ánh sáng điện ảnh chân thực tại Vam3D.`,
+    `Khám phá kho ảnh AI 3D ${cleanSubject}${charSuffix}${movieName ? ` (${movieName})` : ""} độ phân giải 4K siêu nét, xem mượt trên mobile tại Vam3D.`,
+    `Ngắm trọn bộ sưu tập ảnh AI 3D ${cleanSubject}${movieName ? ` từ ${movieName}` : ""} mang phong cách quyến rũ, sắc sảo chuẩn 4K trên Vam3D.`,
+    `Bộ sưu tập ảnh 3D 4K ${cleanSubject}${charSuffix}${movieName ? ` (${movieName})` : ""}, cập nhật mới nhất sắc nét miễn phí tại Vam3D.`,
   ];
 
   const randomItem = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
@@ -243,8 +250,14 @@ Yêu cầu:
 export interface GenerateGalleryGeminiParams {
   characterNames: string[];
   movieName?: string;
+  characterContext?: string;
+  movieContext?: string;
   existingTitles?: string[];
   existingSlugs?: string[];
+  relatedExistingTitles?: string[];
+  relatedExistingDescriptions?: string[];
+  relatedEpisodeTitles?: string[];
+  gscHotKeywords?: string[];
   currentTitle?: string;
 }
 
@@ -289,22 +302,18 @@ export const GALLERY_SEO_STYLES = [
 ];
 
 export const GALLERY_HOT_KEYS_TITLES = [
-  "Cổ Trang Tiên Hiệp – Ảnh AI 3D 4K",
-  "Đầm Dạ Hội Xẻ Tà – Ảnh AI 3D 4K",
-  "Sườn Xám Lụa Mỏng – Ảnh 3D 18+ 4K",
-  "Đầm Ren Đen Gothic – Cosplay 3D 4K",
-  "Váy Voan Trắng – Ảnh AI 3D 4K",
-  "Dưới Ánh Trăng – Bộ Ảnh AI 3D 4K",
-  "Chân Dung Cận Cảnh – Ảnh 3D Siêu Thực",
-  "Khí Chất Kiêu Sa – Ảnh AI 3D 4K",
-  "Đồng Phục Hiện Đại – Cosplay AI 4K",
-  "Nội Y Ren Quyến Rũ – Ảnh 3D 18+ 4K",
-  "Bikini Bãi Biển – Ảnh AI 3D 4K",
-  "Tắm Bồn Lãng Mạn – Bộ Ảnh 3D 4K",
-  "Phong Cách Công Sở – Cosplay 3D 4K",
-  "Hầu Gái Gợi Cảm – Bộ Ảnh AI 3D 4K",
-  "Áo Sơ Mi Ướt – Ảnh AI 3D Không Che",
-  "Tạo Hình Nguyên Tác – Ảnh Sex AI 4K",
+  "Tuyệt Tác Ảnh AI 3D 4K",
+  "Thần Thái Kiêu Sa – Ảnh 3D 4K",
+  "Tạo Hình 3D Siêu Thực 4K",
+  "Nét Đẹp Quyến Rũ – Ảnh AI 4K",
+  "Bộ Ảnh 3D 18+ Sắc Nét 4K",
+  "Khoảnh Khắc Mê Hoặc – Ảnh AI 3D",
+  "Phong Cách Điện Ảnh – Ảnh 3D 4K",
+  "Cận Cảnh Sắc Nét – Ảnh AI 3D",
+  "Tạo Hình Nguyên Tác – Ảnh 3D 4K",
+  "Bộ Sưu Tập Ảnh Sex AI 4K",
+  "Vẻ Đẹp Xuất Trần – Ảnh AI 3D",
+  "Tuyển Chọn Ảnh 3D Không Che 4K",
 ];
 
 export function formatGalleryTitleByHotKey(charText: string, hotKey: string): string {
@@ -350,14 +359,26 @@ export function formatStandardEpisodeTitle(charText: string, hotKey: string): st
  * Guarantees creative, diverse, and 100% non-duplicate content directly from Gemini AI
  */
 export async function generateGalleryGeminiAi(params: GenerateGalleryGeminiParams): Promise<GalleryGeminiResult> {
-  const { characterNames, movieName, existingTitles = [], existingSlugs = [], currentTitle } = params;
+  const {
+    characterNames,
+    movieName,
+    characterContext,
+    movieContext: movieDescContext,
+    existingTitles = [],
+    existingSlugs = [],
+    relatedExistingTitles = [],
+    relatedExistingDescriptions = [],
+    relatedEpisodeTitles = [],
+    gscHotKeywords = [],
+    currentTitle,
+  } = params;
   const charText = characterNames.length > 0 ? characterNames.join(", ") : "Mỹ nhân 3D";
-  const movieContext = movieName ? ` thuộc tác phẩm "${movieName}"` : "";
+  const movieLabel = movieName ? ` thuộc phim "${movieName}"` : "";
 
   const existingTitleSet = new Set(existingTitles.map(t => t.toLowerCase().trim()));
   const existingSlugSet = new Set(existingSlugs.map(s => s.toLowerCase().trim()));
 
-  // Pick an unused hot key that does not match currentTitle AND does not already exist in database (neither title nor slug)
+  // Neutral fallback angle if Gemini is unavailable
   const unusedKeys = GALLERY_HOT_KEYS_TITLES.filter(k => {
     const candidateTitle = formatGalleryTitleByHotKey(charText, k);
     const candidateSlug = slugify(candidateTitle);
@@ -370,41 +391,50 @@ export async function generateGalleryGeminiAi(params: GenerateGalleryGeminiParam
   const pool = unusedKeys.length > 0 ? unusedKeys : GALLERY_HOT_KEYS_TITLES;
   const randomHotKey = pool[Math.floor(Math.random() * pool.length)];
 
-  // Deduplicate and filter existing titles
-  const allExisting = Array.from(new Set([...existingTitles, ...(currentTitle ? [currentTitle] : [])]))
+  // Prioritize existing titles of THIS SAME character/movie so Gemini avoids cannibalization
+  const prioritizedExisting = Array.from(
+    new Set([
+      ...(currentTitle ? [currentTitle] : []),
+      ...relatedExistingTitles,
+      ...existingTitles.slice(0, 15),
+    ]),
+  )
     .filter(Boolean)
-    .slice(0, 40);
-  const existingListStr = allExisting.map(t => `- "${t}"`).join("\n");
+    .slice(0, 35);
+  const existingListStr = prioritizedExisting.map(t => `- "${t}"`).join("\n");
+  const existingDescStr = relatedExistingDescriptions
+    .slice(0, 6)
+    .map(d => `- "${d.slice(0, 150)}"`)
+    .join("\n");
+  const episodeContextStr = relatedEpisodeTitles.slice(0, 8).join(" | ");
+  const gscKeywordsStr = gscHotKeywords.slice(0, 10).join(", ");
 
   const regenerateDirective = currentTitle
-    ? `\n⚠️ ĐẶC BIỆT CHÚ Ý (NGƯỜI DÙNG BẤM TẠO LẠI ĐỂ ĐỔI HOT KEY KHÁC):
-- Tiêu đề hiện tại đang có là: "${currentTitle}".
-- BẠN BẮT BUỘC PHẢI THAY ĐỔI [Hot Key] SANG MỘT TỪ KHÓA KHÁC HOÀN TOÀN (gợi ý lần này: "${randomHotKey}"). Tuyệt đối không giữ nguyên từ khóa cũ!`
+    ? `\n⚠️ NGƯỜI DÙNG BẤM TẠO LẠI: Tiêu đề hiện tại là "${currentTitle}" — hãy sáng tạo một góc tiếp cận & tiêu đề KHÁC HẲN.`
     : "";
-
-  const expectedSample = formatGalleryTitleByHotKey(charText, randomHotKey);
 
   const prompt = `Bạn là Chuyên gia SEO Google cho nền tảng Bộ Sưu Tập Ảnh AI 3D 4K - Vam3D (Vam 3D).
 
-Thông tin yêu cầu tạo bộ sưu tập ảnh:
-- Nhân vật: ${charText}
-${movieContext}
-- Concept gợi ý lần này: "${randomHotKey}"
+1. THÔNG TIN NHÂN VẬT & BỘ PHIM LIÊN KẾT:
+- Nhân vật: ${charText}${movieLabel}
+${characterContext ? `- Hồ sơ nhân vật: ${characterContext}` : ""}
+${movieDescContext ? `- Tóm tắt phim: ${movieDescContext}` : ""}
+${episodeContextStr ? `- Một số tập phim đã có: ${episodeContextStr}` : ""}
+${gscKeywordsStr ? `- Từ khóa HOT đang có tìm kiếm thật trên GSC: ${gscKeywordsStr}` : ""}
 ${regenerateDirective}
 
-🎯 NHIỆM VỤ CHUẨN SEO GOOGLE (KHÔNG SPAM TỪ KHÓA, TIẾNG VIỆT CÓ DẤU TỰ NHIÊN):
-1. "title": Viết tiêu đề tiếng Việt CÓ DẤU, tự nhiên, cuốn hút, độ dài 45 đến 68 ký tự, kết thúc bằng "| Vam3D":
-- Bắt đầu bằng tên nhân vật (${charText}) + concept/trang phục/bối cảnh riêng biệt + từ khóa ngách tự nhiên (Ảnh AI 3D 4K / Ảnh 3D 18+ / Cosplay 3D 4K / Ảnh Sex AI 4K).
-- TUYỆT ĐỐI KHÔNG viết không dấu kiểu spam ("anh sex 3d", "khong che 4k") và TUYỆT ĐỐI KHÔNG dùng chữ "vietsub" hay "phim" vì đây là BỘ SƯU TẬP ẢNH.
-- Ví dụ chuẩn: "${expectedSample}"
-- Tiêu đề TUYỆT ĐỐI KHÔNG ĐƯỢC TRÙNG VỚI:
-${existingListStr || "(Chưa có tiêu đề trùng lặp)"}
+2. CÁC BỘ SƯU TẬP ĐÃ TỒN TẠI (TUYỆT ĐỐI KHÔNG TRÙNG TIÊU ĐỀ, KHÔNG LẶP Ý):
+${existingListStr || "(Chưa có bộ sưu tập nào cho nhân vật này)"}
+${existingDescStr ? `\nCác mô tả đã dùng (không lặp lại câu chữ):\n${existingDescStr}` : ""}
 
-2. "slug": Đường dẫn URL không dấu, viết thường, nối bằng dấu "-", ngắn gọn (40–65 ký tự), khớp với title.
-
-3. "hotKeys": Mảng 12 đến 18 từ khóa liên quan tự nhiên đến ${charText}${movieName ? `, ${movieName}` : ""}, concept bộ ảnh, ảnh AI 3D 4K, Vam3D.
-
-4. "description": Viết ĐÚNG 1–2 câu mô tả tự nhiên bằng tiếng Việt CÓ DẤU, độ dài CHUẨN 135 đến 155 ký tự (để không bị Google cắt cụt chữ). Mô tả đúng concept trang phục/bối cảnh của bộ ảnh ${charText}${movieName ? ` (${movieName})` : ""}, KHÔNG lặp khuôn mẫu và KHÔNG ghi chữ "vietsub".
+3. YÊU CẦU SÁNG TẠO CHUẨN SEO GOOGLE:
+- "title": Tiếng Việt CÓ DẤU tự nhiên, độ dài 45 đến 68 ký tự, kết thúc bằng "| Vam3D".
+  + Đặt tên nhân vật (${charText})${movieName ? ` và/hoặc tên phim (${movieName})` : ""} nổi bật ở đầu, kết hợp tự nhiên từ khóa tìm kiếm ngách ảnh 3D/AI 4K.
+  + KHÔNG bịa đặt trang phục/bối cảnh cụ thể (như tắm bồn, dạ hội, bikini, công sở, hầu gái...) vì không biết ảnh mặc gì — hãy tập trung vào thần thái, nét đẹp, khí chất nguyên tác của nhân vật trong phim và chất lượng ảnh AI 3D 4K.
+  + KHÔNG viết không dấu kiểu spam ("anh sex 3d", "khong che 4k") và KHÔNG dùng chữ "vietsub" hay "phim" cho bộ ảnh.
+- "slug": Đường dẫn URL không dấu, viết thường, nối bằng "-", ngắn gọn (40–65 ký tự), khớp với title.
+- "hotKeys": Mảng 12–18 từ khóa hot thực tế xoay quanh ${charText}${movieName ? `, ${movieName}` : ""}, ảnh AI 3D 4K, ảnh 3D 18+, Vam3D.
+- "description": Viết ĐÚNG 1–2 câu mô tả tiếng Việt CÓ DẤU tự nhiên, độ dài CHUẨN 135 đến 155 ký tự (để không bị Google cắt chữ), phản ánh đúng khí chất của ${charText}${movieName ? ` trong ${movieName}` : ""}, KHÔNG trùng các mô tả đã có và KHÔNG dùng chữ "vietsub".
 
 CHỈ TRẢ VỀ ĐÚNG ĐỊNH DẠNG JSON HỢP LỆ:
 {
@@ -419,7 +449,7 @@ CHỈ TRẢ VỀ ĐÚNG ĐỊNH DẠNG JSON HỢP LỆ:
       prompt,
       systemInstruction: "Bạn là chuyên gia SEO Google cho Vam3D. Luôn viết tiêu đề và mô tả tiếng Việt CÓ DẤU tự nhiên, đúng chuẩn độ dài (title 45-68 ký tự kết thúc bằng '| Vam3D', description 135-155 ký tự), không nhồi từ khóa không dấu, không dùng chữ 'vietsub' cho bộ sưu tập ảnh. Luôn trả về JSON hợp lệ.",
       temperature: 0.85,
-      maxTokens: 1200,
+      maxTokens: 2500,
     });
 
     if (aiResult && aiResult.title && aiResult.description) {
