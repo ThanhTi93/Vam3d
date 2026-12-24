@@ -11,4 +11,5 @@ Nhắc lại các ràng buộc không được vi phạm (Giữ ổn định 100
 - Không tự tạo thêm danh mục / thể loại / trang tag trùng nghĩa hoặc lặp lại cùng danh sách phim (tránh keyword cannibalization).
 - Không bịa dữ liệu (đánh giá, số lượt vote, ngày tháng, tác giả, số liệu); thiếu thì bỏ trường đó và báo lại.
 - Chỉ sửa trong phạm vi yêu cầu; thấy lỗi SEO ngoài phạm vi thì liệt kê, không tự sửa.
+- **Bắt buộc báo rõ tác động & rủi ro trước khi đề xuất/thực hiện sửa code SEO hoặc giao diện public:** luôn nêu rõ (1) code hiện tại đã ổn hay thật sự cần sửa, (2) nếu sửa sẽ ảnh hưởng gì (ví dụ: đổi Title/H1/Description khiến Google phải crawl & đánh giá lại thứ hạng mất 2–4 tuần; đổi trang tĩnh có thể phá ISR/tăng TTFB; đổi DOM có thể gây CLS), và (3) chỉ sửa khi chủ website đã nắm rõ tác động và đồng ý. Không đề xuất sửa lặt vặt đi sửa lại các trang đã đạt chuẩn (~90–95%) mà nên ưu tiên đóng băng on-page ít nhất 30–45 ngày.
 - Khi có sửa phần public, luôn lập bảng tự kiểm tra ở mục 9 kèm bằng chứng thật trước khi kết thúc.
