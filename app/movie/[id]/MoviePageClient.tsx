@@ -453,8 +453,8 @@ export default function MoviePageClient({
             <div className="absolute inset-0 bg-gradient-to-t from-[#131520] via-[#131520]/20 to-transparent" />
 
             <div className="absolute bottom-5 left-5 right-5 flex gap-4 items-end">
-              <div className="relative w-28 h-16 sm:w-36 sm:h-20 rounded-xl overflow-hidden border-2 border-white/10 flex-shrink-0 shadow-xl bg-[#090a0f]">
-                <Image src={getBunnyImageUrl(movie.mobileThumbnail || movie.thumbnail, 'thumb')} alt={movie.title} fill className="object-cover" sizes="144px" />
+              <div className="relative w-20 sm:w-28 aspect-[3/4] rounded-xl overflow-hidden border-2 border-white/10 flex-shrink-0 shadow-xl bg-[#090a0f]">
+                <Image src={getBunnyImageUrl(movie.mobileThumbnail || movie.thumbnail, 'thumb')} alt={movie.title} fill className="object-cover" sizes="(max-width: 640px) 80px, 112px" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-1.5">

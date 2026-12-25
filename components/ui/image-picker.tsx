@@ -7,7 +7,7 @@ import { UploadCloud, X, Eye } from "lucide-react";
 interface ImagePickerProps {
   value: string | File | null;
   onChange: (fileOrUrl: File | string | null) => void;
-  aspectRatio?: "square" | "video" | "portrait";
+  aspectRatio?: "square" | "video" | "portrait" | "poster34";
   className?: string;
   defaultLogo?: string;
 }
@@ -41,6 +41,7 @@ export function ImagePicker({
     square: "aspect-square",
     video: "aspect-video",
     portrait: "aspect-[2/3]",
+    poster34: "aspect-[3/4]",
   };
 
   return (

@@ -1686,8 +1686,8 @@ function MoviesTab({ movies, categories, actors, characters, authors, search, se
  
             <div className="lg:col-span-1 space-y-4">
               <div>
-                <label className="text-xs text-gray-400 mb-1 block">Ảnh ngang (Landscape) <span className="text-red-400">*</span></label>
-                <ImagePicker value={form.imgUrl} onChange={val => f("imgUrl", val)} aspectRatio="video" />
+                <label className="text-xs text-gray-400 mb-1 block">Ảnh Poster dọc (3:4) <span className="text-red-400">*</span></label>
+                <ImagePicker value={form.imgUrl} onChange={val => f("imgUrl", val)} aspectRatio="poster34" className="max-w-[220px]" />
               </div>
             </div>
           </div>
@@ -1712,7 +1712,7 @@ function MoviesTab({ movies, categories, actors, characters, authors, search, se
                   setPreviewMovie(m);
                   setPreviewEpisodeIndex(0);
                 }}
-                className="bg-[#131520] border border-white/5 rounded-2xl overflow-hidden group flex flex-col relative aspect-video shadow-xl cursor-pointer"
+                className="bg-[#131520] border border-white/5 rounded-2xl overflow-hidden group flex flex-col relative aspect-[3/4] shadow-xl cursor-pointer"
               >
                 <div className="absolute inset-0 w-full h-full bg-[#090a0f] overflow-hidden">
                   {m.imgUrl ? (

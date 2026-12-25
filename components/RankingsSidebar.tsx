@@ -129,56 +129,49 @@ export default function RankingsSidebar({ movies, initialAccounts }: RankingsSid
                     key={`${movie.id}-${index}`}
                     href={`/movie/${movieSlug}`}
                     prefetch={false}
-                    className="group relative block w-full aspect-[16/7] rounded-xl overflow-hidden border border-white/10 hover:border-orange-500/60 transition-all duration-300 shadow-md hover:shadow-orange-500/10 cursor-pointer bg-[#090a0f]"
+                    className="group flex items-center gap-3 p-2 rounded-xl border border-white/10 hover:border-orange-500/60 transition-all duration-300 shadow-md hover:shadow-orange-500/10 cursor-pointer bg-[#090a0f]/80 hover:bg-[#161926]"
                   >
-                    {/* Movie Poster/Banner Image */}
-                    {movieImage ? (
-                      <Image
-                        src={getBunnyImageUrl(movieImage, "thumb")}
-                        alt={movieTitle}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        sizes="(max-width: 768px) 100vw, 320px"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-600">
-                        <Play className="w-6 h-6 fill-current" />
-                      </div>
-                    )}
+                    {/* Rank Badge */}
+                    <span
+                      className={`w-6 h-6 rounded-lg font-black flex items-center justify-center text-xs shadow-lg shrink-0 transition-transform group-hover:scale-110 ${
+                        rank === 1
+                          ? "bg-gradient-to-br from-amber-400 via-orange-500 to-red-500 text-white shadow-orange-500/40 ring-1 ring-white/30"
+                          : rank === 2
+                          ? "bg-gradient-to-br from-yellow-300 to-amber-500 text-black shadow-amber-500/30"
+                          : rank === 3
+                          ? "bg-gradient-to-br from-gray-200 to-gray-400 text-black shadow-gray-500/30"
+                          : "bg-black/60 backdrop-blur-md text-gray-300 border border-white/15"
+                      }`}
+                    >
+                      {rank}
+                    </span>
 
-                    {/* Dark gradient overlay for text readability */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/20 group-hover:from-black/75 transition-colors" />
-
-                    {/* Top Left: Rank Badge */}
-                    <div className="absolute top-2 left-2 z-10">
-                      <span
-                        className={`w-6 h-6 rounded-lg font-black flex items-center justify-center text-xs shadow-lg transition-transform group-hover:scale-110 ${
-                          rank === 1
-                            ? "bg-gradient-to-br from-amber-400 via-orange-500 to-red-500 text-white shadow-orange-500/40 ring-1 ring-white/30"
-                            : rank === 2
-                            ? "bg-gradient-to-br from-yellow-300 to-amber-500 text-black shadow-amber-500/30"
-                            : rank === 3
-                            ? "bg-gradient-to-br from-gray-200 to-gray-400 text-black shadow-gray-500/30"
-                            : "bg-black/60 backdrop-blur-md text-gray-300 border border-white/15"
-                        }`}
-                      >
-                        {rank}
-                      </span>
+                    {/* 3:4 Portrait Movie Poster Thumbnail */}
+                    <div className="relative w-14 aspect-[3/4] rounded-lg overflow-hidden border border-white/10 shrink-0 bg-zinc-900">
+                      {movieImage ? (
+                        <Image
+                          src={getBunnyImageUrl(movieImage, "thumb")}
+                          alt={movieTitle}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          sizes="56px"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-zinc-500">
+                          <Play className="w-5 h-5 fill-current" />
+                        </div>
+                      )}
                     </div>
 
-                    {/* Top Right: Views badge */}
-                    <div className="absolute top-2 right-2 z-10">
-                      <span className="flex items-center gap-1 text-[10px] font-bold text-gray-200 bg-black/65 backdrop-blur-md px-2 py-0.5 rounded-full border border-white/10 shadow-sm">
-                        <Eye className="w-3 h-3 text-orange-400" />
-                        {formatNumber(movie.views || 0)}
-                      </span>
-                    </div>
-
-                    {/* Bottom: Movie Title */}
-                    <div className="absolute bottom-2 left-2.5 right-2.5 z-10">
-                      <h3 className="text-xs font-bold text-white line-clamp-1 group-hover:text-orange-400 transition-colors drop-shadow-md">
+                    {/* Movie Title & Views */}
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <h3 className="text-xs font-bold text-white line-clamp-2 group-hover:text-orange-400 transition-colors leading-snug">
                         {movieTitle}
                       </h3>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-400">
+                        <Eye className="w-3 h-3 text-orange-400 shrink-0" />
+                        {formatNumber(movie.views || 0)} lượt xem
+                      </span>
                     </div>
                   </Link>
                 );

@@ -163,9 +163,9 @@ function HomeCatalogContent({
               </div>
 
               {filteredMovies.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                   {filteredMovies.map((movie, index) => (
-                    <MovieCard key={movie.id} movie={movie} priority={index < 4} />
+                    <MovieCard key={movie.id} movie={movie} priority={index < 5} />
                   ))}
                 </div>
               ) : (

@@ -26,7 +26,7 @@ export default function MovieCard({
       onMouseLeave={() => setHovered(false)}
       className="relative rounded-xl overflow-hidden border border-white/5 group cursor-pointer hover:border-orange-500/50 hover:shadow-xl hover:shadow-orange-500/5 transition-all duration-300 flex flex-col h-full bg-[#131520] p-0 py-0 gap-0"
     >
-      <div className="relative aspect-video w-full bg-[#090a0f] overflow-hidden">
+      <div className="relative aspect-[3/4] w-full bg-[#090a0f] overflow-hidden">
         <Image
           src={getBunnyImageUrl(movie.mobileThumbnail || movie.thumbnail, 'thumb')}
           alt={`${movie.title} - Phim 3D ${movie.sub || "Vietsub"} ${movie.quality || "HD"}`}
@@ -34,11 +34,11 @@ export default function MovieCard({
           priority={priority}
           fetchPriority={priority ? "high" : undefined}
           className="object-cover group-hover:scale-105 transition-transform duration-500"
-          sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 18vw"
         />
 
         <div className="absolute top-2 left-2 z-10 flex flex-col gap-1">
-          <span className="bg-orange-500 text-white font-bold text-[11px] leading-tight uppercase px-1.5 py-0.5 rounded-sm tracking-wide shadow-sm select-none text-center">
+          <span className="bg-orange-700 text-white font-bold text-[11px] leading-tight uppercase px-1.5 py-0.5 rounded-sm tracking-wide shadow-sm select-none text-center">
             {movie.quality}
           </span>
           <span className="bg-black/60 text-gray-200 font-medium text-[11px] leading-tight px-1.5 py-0.5 rounded-sm border border-white/10 select-none text-center">
@@ -90,7 +90,7 @@ export default function MovieCard({
           <h3 className="text-xs font-bold text-gray-200 line-clamp-1 group-hover:text-orange-500 transition-colors">
             {movie.title}
           </h3>
-          <p className="text-[10px] text-gray-500 line-clamp-1 italic font-light mt-0.5">
+          <p className="text-[10px] text-gray-400 line-clamp-1 italic font-light mt-0.5">
             {movie.originalTitle}
           </p>
         </div>
